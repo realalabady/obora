@@ -33,3 +33,7 @@ serviceAccount*.json
 *.njsproj
 *.sln
 *.sw?
+
+# local caches
+.firebase/
+.vite/

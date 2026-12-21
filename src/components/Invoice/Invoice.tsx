@@ -53,7 +53,7 @@ const Invoice: React.FC<InvoiceProps> = ({ order, business, storeInfo }) => {
   const payment = paymentLabel(order.paymentMethod);
   const paid = order.paymentStatus === "paid";
 
-  const legalName = business.legalName || storeInfo.storeName || "ترفي";
+  const legalName = business.legalName || storeInfo.storeName || "TechMore";
   const words = amountToArabicWords(totals.total);
   const address = order.address;
 
@@ -294,22 +294,23 @@ const Invoice: React.FC<InvoiceProps> = ({ order, business, storeInfo }) => {
 
       {/* ==================== التحقق النظامي ==================== */}
       <footer className="invoice-verify">
-        {business.crVerifyUrl && (
-          <div className="invoice-qr">
-            <img src="/images/cr-qr.svg" alt="" width={88} height={88} />
-          </div>
-        )}
         <div className="invoice-verify-body">
-          <img
-            className="invoice-sbc"
-            src="/images/sbc-logo.svg"
-            alt="المركز السعودي للتنافسية والأعمال"
-            width={247}
-            height={48}
-          />
-          <p className="invoice-verify-text">
-            امسح الرمز للتحقق من السجل التجاري لدى المركز السعودي للأعمال.
-          </p>
+          {business.crNumber && (
+            <img
+              className="invoice-sbc"
+              src="/images/sbc-logo.svg"
+              alt="المركز السعودي للتنافسية والأعمال"
+              width={247}
+              height={48}
+            />
+          )}
+          {business.crVerifyUrl && (
+            <p className="invoice-verify-text">
+              <a href={business.crVerifyUrl} target="_blank" rel="noreferrer">
+                تحقّق من السجل التجاري لدى المركز السعودي للأعمال
+              </a>
+            </p>
+          )}
           {business.invoiceNotes && (
             <p className="invoice-verify-text">{business.invoiceNotes}</p>
           )}

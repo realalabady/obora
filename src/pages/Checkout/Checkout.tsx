@@ -1058,7 +1058,7 @@ const Checkout: React.FC = () => {
                             <strong>البنك:</strong> البنك الأهلي
                           </p>
                           <p>
-                            <strong>اسم الحساب:</strong> {storeInfo.storeName || "متجري"}
+                            <strong>اسم الحساب:</strong> {storeInfo.storeName || "TechMore"}
                           </p>
                           <p>
                             <strong>رقم الآيبان:</strong>{" "}

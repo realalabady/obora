@@ -40,7 +40,7 @@ const ForgotPassword: React.FC = () => {
         <div className="login-box">
           <div className="login-header">
             <Link to="/" className="login-logo">
-              <span className="logo-text">{storeInfo.storeName || "متجري"}</span>
+              <span className="logo-text">{storeInfo.storeName || "TechMore"}</span>
             </Link>
             <h1>استعادة كلمة المرور</h1>
             <p>أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة تعيين كلمة المرور</p>

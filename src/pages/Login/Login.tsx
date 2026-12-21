@@ -119,7 +119,7 @@ const Login: React.FC = () => {
         <div className="login-box">
           <div className="login-header">
             <Link to="/" className="login-logo">
-              <span className="logo-text">{storeInfo.storeName || "متجري"}</span>
+              <span className="logo-text">{storeInfo.storeName || "TechMore"}</span>
             </Link>
             <h1>تسجيل الدخول</h1>
             <p>مرحباً بك مجدداً! سجل دخولك للمتابعة</p>

@@ -1,7 +1,7 @@
 // الهوية النظامية للمتجر — الاسم القانوني والسجل التجاري والرقم الضريبي.
 // المصدر المُحرَّر هو Firestore: stores/{storeId}/settings/store.business، تُحرّره
-// لوحة التحكم. القيم هنا هي القيم الافتراضية التي تظهر قبل أول حفظ، وهي نفس
-// أرقام شهادة وزارة التجارة حتى لا يُطبع مستند ناقص أبداً.
+// لوحة التحكم. القيم هنا هي القيم الافتراضية التي تظهر قبل أول حفظ. أرقام السجل
+// فارغة حتى تُدخل من الإعدادات، والواجهة تُخفي كتلة السجل ما دامت فارغة.
 
 export interface BusinessInfo {
   legalName: string;
@@ -20,18 +20,17 @@ export interface BusinessInfo {
 }
 
 export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
-  legalName: "ترفي",
-  legalNameEn: "Trafy",
-  crNumber: "2050163922",
-  crUnifiedNumber: "7031637155",
-  crVerifyUrl:
-    "https://qr.saudibusiness.gov.sa/viewcr?nCrNumber=yCpbA1mXQOPGGxaQyIMbsQ==",
+  legalName: "TechMore",
+  legalNameEn: "TechMore",
+  crNumber: "",
+  crUnifiedNumber: "",
+  crVerifyUrl: "",
   vatNumber: "",
   vatRate: 15,
   addressAr: "المملكة العربية السعودية",
   addressEn: "Kingdom of Saudi Arabia",
   logoUrl: "",
-  invoicePrefix: "TRF",
+  invoicePrefix: "TMR",
   invoiceNotes: "",
 };
 

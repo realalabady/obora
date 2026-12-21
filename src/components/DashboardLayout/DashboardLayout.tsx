@@ -161,7 +161,7 @@ const DashboardLayout: React.FC = () => {
         <div className="sidebar-header">
           <Link to="/" className="sidebar-logo">
             <span className="sidebar-logo-text">
-              {storeInfo.storeName || "متجري"}
+              {storeInfo.storeName || "TechMore"}
             </span>
             <span className="logo-sub">لوحة التحكم</span>
           </Link>

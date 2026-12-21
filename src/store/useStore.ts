@@ -14,7 +14,7 @@ export interface StoreInfo {
 }
 
 export const DEFAULT_STORE_INFO: StoreInfo = {
-  storeName: "متجري",
+  storeName: "TechMore",
   storeEmail: "",
   storePhone: "",
   storeAddress: "",

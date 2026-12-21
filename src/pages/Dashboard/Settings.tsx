@@ -42,7 +42,7 @@ const Settings: React.FC = () => {
   const [activeTab, setActiveTab] = useState("store");
 
   const [storeSettings, setStoreSettings] = useState({
-    storeName: "متجري",
+    storeName: "TechMore",
     storeEmail: "",
     storePhone: "",
     storeAddress: "المملكة العربية السعودية",
@@ -99,7 +99,7 @@ const Settings: React.FC = () => {
     smtpUser: "",
     smtpPassword: "",
     fromEmail: "",
-    fromName: "متجري",
+    fromName: "TechMore",
   });
   const [emailLoading, setEmailLoading] = useState(false);
 

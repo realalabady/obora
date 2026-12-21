@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { addContactMessage } from "../../services/firestore";
 import { useStore } from "../../store/useStore";
+import { whatsAppLink } from "../../utils/whatsapp";
 import "./Contact.css";
 
 const Contact: React.FC = () => {
   const { storeInfo } = useStore();
+  const waLink = whatsAppLink(storeInfo.storePhone);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -92,15 +94,13 @@ const Contact: React.FC = () => {
               </div>
             </div>
 
-            <div className="whatsapp-btn">
-              <a
-                href="https://wa.me/966556122411"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                تواصل عبر واتساب
-              </a>
-            </div>
+            {waLink && (
+              <div className="whatsapp-btn">
+                <a href={waLink} target="_blank" rel="noopener noreferrer">
+                  تواصل عبر واتساب
+                </a>
+              </div>
+            )}
           </div>
 
           {/* Contact Form */}

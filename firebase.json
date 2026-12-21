@@ -7,7 +7,7 @@
     "rules": "storage.rules"
   },
   "hosting": {
-    "site": "trafy",
+    "site": "techmore",
     "public": "dist",
     "ignore": [
       "firebase.json",
