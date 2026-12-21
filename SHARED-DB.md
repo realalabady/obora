@@ -298,6 +298,30 @@ curl "https://firestore.googleapis.com/v1/projects/estore-8f76b/databases/(defau
   credentials. No hosting target yet, so it is not publicly visible.
 - Legacy top-level collections still exist untouched as a backup. Rules deny all client access.
 
+### Named database `estore2`
+
+The project holds a second Firestore database, **`estore2`**, alongside `(default)`. New stores
+live there, with the same `stores/{storeId}/...` layout, the same rules and the same indexes.
+
+| | Where it is set |
+|---|---|
+| Client | `VITE_FIREBASE_DATABASE_ID=estore2` → `getFirestore(app, DATABASE_ID)` in `src/config/firebase.ts`. Unset = `(default)`. |
+| Scripts | `FIRESTORE_DATABASE_ID=estore2` env var. **Unset = `(default)`**, so a script run without it writes to the wrong database. |
+| Deploy | `firebase.json` → `"firestore": { "database": "estore2" }`, so `firestore:rules` / indexes go to estore2. |
+| Storage | No separate bucket: the shared `estore-8f76b.firebasestorage.app`, isolated by the `stores/{storeId}/` prefix. |
+
+Stores in `estore2`: `almakhzen`, `homecare`, `techmore`.
+
+```bash
+FIRESTORE_DATABASE_ID=estore2 GCLOUD_PROJECT=estore-8f76b \
+  node functions/scripts/create-store.js techmore "TechMore" <adminUid> https://techmore.web.app
+```
+
+> Cloud Functions in **this** repo are the pre-multi-tenant version: they read top-level
+> `products` / `settings` / `users` in `(default)` and have no `storeId` handling. **Never deploy
+> `functions` from this repo.** It would replace the shared multi-tenant deployment for every
+> store. Deploy only `hosting` (and `firestore:rules,storage` if those rules change).
+
 ### Cleanup applied after the migration
 
 `store:migrate` copies **every** doc in the legacy top-level `settings` collection into the target
