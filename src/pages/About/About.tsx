@@ -4,23 +4,23 @@ import { useStore } from "../../store/useStore";
 import { useReveal } from "../../hooks/useReveal";
 import "./About.css";
 
-// كيف نختار القماش — معايير لا شعارات. بلا أيقونات (BRAND.md §5).
+// كيف نختار الأجهزة — معايير لا شعارات. بلا أيقونات (BRAND.md §5).
 const CRITERIA = [
   {
-    k: "الوزن",
-    v: "نكتب الوزن بالغرام للمتر لكل طاقة. الوزن هو ما يقرر إن كان الثوب صيفياً أو شتوياً، لا اسم الموسم على الملصق.",
+    k: "الأصالة",
+    v: "نشتري من الوكيل أو الموزّع المعتمد فقط. كل جهاز يصلك بختم المصنع ورقمه التسلسلي قابل للتحقق.",
   },
   {
-    k: "الوقفة",
-    v: "واقف، نصف وقفة، ربع وقفة، منسدل. نجرّب الطاقة مطويّة قبل أن ندرجها، ونكتب درجتها كما هي.",
+    k: "الضمان",
+    v: "مدة الضمان وجهته مكتوبتان على صفحة كل منتج قبل الشراء، لا بعد الاستلام.",
   },
   {
-    k: "بلد النسج",
-    v: "ياباني، كوري، تايواني، تايلندي. البلد مكتوب لأنه يفرق في الملمس والثبات، لا كزينة تسويقية.",
+    k: "المواصفات",
+    v: "المعالج، الذاكرة، السعة، البطارية، والمنفذ. نكتب الأرقام كما هي من المصنّع، لا كما تقولها الإعلانات.",
   },
   {
-    k: "العرض والطول",
-    v: "عرض الطاقة وطولها مذكوران، حتى يعرف خيّاطك كم ثوباً تكفي قبل القص.",
+    k: "التوافق",
+    v: "نذكر مع كل ملحق الأجهزة التي يعمل معها، حتى يعمل من أول مرة بلا تخمين.",
   },
 ];
 
@@ -36,19 +36,19 @@ const About: React.FC = () => {
           <div className="reveal">
             <span className="meta about-eyebrow">عن {storeName}</span>
             <h1 className="display about-title">
-              نبيع القماش بمواصفته، لا بوصفه
+              نبيع الجهاز بمواصفاته، لا بإعلانه
             </h1>
             <p className="about-lede">
-              {storeName} بيت أقمشة ثياب رجالية. نشتري الطاقة من النسّاج،
-              ونجرّبها، ونكتب عنها ما نعرفه بالضبط: الوزن، الوقفة، بلد النسج،
-              العرض. ثم نترك القرار لك ولخيّاطك.
+              {storeName} متجر أجهزة إلكترونية أصلية: جوالات، لابتوبات،
+              صوتيات، ساعات ذكية وملحقات. نختار كل جهاز ونكتب عنه ما نعرفه
+              بالضبط: المواصفات، الضمان، وما في العلبة. ثم نترك القرار لك.
             </p>
           </div>
           <figure className="about-figure reveal">
             <div className="photo-frame about-photo">
               <img
-                src="/images/atelier-cloth.jpg"
-                alt="قماش مفرود على طاولة القص"
+                src="/images/about-workbench.svg"
+                alt="جهاز لوحي وجوال وشاحن على طاولة الفحص"
                 className="photo"
                 width="1200"
                 height="800"
@@ -62,7 +62,7 @@ const About: React.FC = () => {
         <div className="container">
           <div className="fold-rule" />
           <div className="criteria">
-            <h2 className="display criteria-title">كيف نختار الطاقة</h2>
+            <h2 className="display criteria-title">كيف نختار الأجهزة</h2>
             <dl className="criteria-list">
               {CRITERIA.map((c) => (
                 <div key={c.k} className="criteria-row reveal">
@@ -78,12 +78,12 @@ const About: React.FC = () => {
       <section className="about-band">
         <div className="photo-frame about-band-photo">
           <img
-            src="/images/editorial-brown-thobe.jpg"
-            alt="ثوب بني من صوف شتوي"
+            src="/images/about-lineup.svg"
+            alt="جوال ولابتوب وساعة ذكية وسماعات لاسلكية"
             className="photo"
             loading="lazy"
-            width="1600"
-            height="1067"
+            width="2400"
+            height="900"
           />
         </div>
       </section>
@@ -92,16 +92,16 @@ const About: React.FC = () => {
         <div className="container about-close">
           <div className="reveal">
             <h2 className="display">
-              القماش يُشترى مرة، ويُلبس مئة مرة
+              الجهاز تشتريه مرة، وتستعمله كل يوم
             </h2>
             <p>
-              لذلك لا نستعجل التشكيلة. ندخل الطاقة إذا استحقت، ونخرجها إذا نزل
-              مستواها، ونكتب لك السبب في وصفها. إن لم تجد ما تبحث عنه، اسأل —
-              غالباً نعرف أين نجده.
+              لذلك لا نستعجل التشكيلة. ندخل الجهاز إذا استحق، ونخرجه إذا ظهر
+              أفضل منه بنفس السعر، ونكتب لك السبب في وصفه. إن لم تجد ما تبحث
+              عنه، اسأل — غالباً نعرف أين نجده.
             </p>
             <div className="about-actions">
               <Link to="/products" className="btn btn-primary btn-lg">
-                تصفّح الأقمشة
+                تصفّح الأجهزة
               </Link>
               <Link to="/contact" className="btn btn-secondary btn-lg">
                 اسألنا

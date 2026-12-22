@@ -5,38 +5,33 @@ import ProductCard from "../../components/ProductCard/ProductCard";
 import { useStore } from "../../store/useStore";
 import "./Home.css";
 
-/** شرائح الواجهة: صور العميل بعد قص علامة المرجع ونص حملته. */
+/** شرائح الواجهة: رسومات أجهزة بلوحة TechMore. الأجهزة يساراً والنص يميناً. */
 const SLIDES = [
   {
-    image: "/images/brand-walk.jpg",
-    imageSquare: "/images/brand-walk.webp",
-    imageWide: "/images/brand-walk-wide.webp",
-    imageWideJpg: "/images/brand-walk-wide.jpg",
-    position: "50% 38%",
+    image: "/images/hero-laptop.svg",
+    imageWide: "/images/hero-laptop-wide.svg",
+    position: "50% 50%",
     positionMobile: "50% 50%",
-    alt: "ثوب بنّي من صوف شتوي",
-    caption: "صوف شتوي · ٤٢٠ غ",
+    alt: "لابتوب وسماعات رأس لاسلكية",
+    caption: "لابتوبات · صوتيات",
   },
   {
-    image: "/images/brand-arch.jpg",
-    imageSquare: "/images/brand-arch.webp",
-    imageWide: "/images/brand-arch-wide.webp",
-    imageWideJpg: "/images/brand-arch-wide.jpg",
-    position: "50% 40%",
+    image: "/images/hero-phone.svg",
+    imageWide: "/images/hero-phone-wide.svg",
+    position: "50% 50%",
     positionMobile: "50% 50%",
-    alt: "ثوب عاجي أمام مشهد جبلي",
-    caption: "قطن مصري · ١٦٠ غ",
+    alt: "جوال وساعة ذكية وسماعات لاسلكية",
+    caption: "جوالات · ساعات ذكية",
   },
 ];
 
-
-const STANCES = [
-  { name: "واقف", note: "يمسك شكله كاملاً. للمناسبات." },
-  { name: "نصف وقفة", note: "بين الوقوف والانسدال. اليومي." },
-  { name: "ربع وقفة", note: "خفيف الوقوف، مريح في الحر." },
-  { name: "منسدل", note: "ينساب مع الحركة. للسفر." },
+/** ما نلتزم به في كل طلب. */
+const PROMISES = [
+  { name: "أصلي", note: "من الوكيل أو الموزّع المعتمد، بختم المصنع." },
+  { name: "ضمان", note: "مدته وجهته مكتوبتان على صفحة كل جهاز." },
+  { name: "شحن", note: "لكل مدن المملكة، ومجاني فوق ٢٥٠ ر.س." },
+  { name: "دعم", note: "نساعدك تختار قبل الشراء، ونتابع بعده." },
 ];
-
 
 const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
 const SLIDE_MS = 5000;
@@ -90,20 +85,13 @@ const Home: React.FC = () => {
               exit={{ opacity: 0 }}
               transition={{ duration: reduce ? 0 : 1.2, ease }}
             >
-              {/* المكتب يأخذ قصّة ٢:١ بدقّة ٢٤٠٠ بكسل، والجوال يبقى على
-                  المربّع الكامل. صورة واحدة لكلٍّ، لا تحميل مزدوج. */}
+              {/* المكتب يأخذ قصّة ٢:١، والجوال يبقى على المربّع الكامل. */}
               <picture>
                 <source
                   media="(min-width: 981px)"
-                  type="image/webp"
+                  type="image/svg+xml"
                   srcSet={current.imageWide}
                 />
-                <source
-                  media="(min-width: 981px)"
-                  type="image/jpeg"
-                  srcSet={current.imageWideJpg}
-                />
-                <source type="image/webp" srcSet={current.imageSquare} />
                 <img
                   src={current.image}
                   alt={current.alt}
@@ -139,18 +127,21 @@ const Home: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease }}
           >
-            {/* الشعار واسم العلامة مطبوعان داخل الصورة نفسها، فعنوان ثانٍ
-                فوقهما يزدحم بهما. يبقى العنوان للقارئ الآلي وقارئ الشاشة. */}
-            <h1 className="sr-only">TechMore · قماشٌ يعرف وقفته</h1>
+            <span className="meta hero-eyebrow">TechMore · أجهزة أصلية</span>
+            <h1 className="display hero-title">تقنية تعمل كما وُعدت</h1>
+            <p className="hero-lede">
+              جوالات، لابتوبات، صوتيات وساعات ذكية. أصلية، بضمان مكتوب وسعر
+              واضح.
+            </p>
             <div className="hero-buttons">
               <Link to="/products" className="btn btn-primary btn-lg">
-                تصفّح الأقمشة
+                تصفّح الأجهزة
               </Link>
               <Link
-                to="/products?search=صوف"
+                to="/products?search=سماعة"
                 className="btn btn-outline btn-lg"
               >
-                أصواف الشتاء
+                الصوتيات
               </Link>
             </div>
           </motion.div>
@@ -162,9 +153,9 @@ const Home: React.FC = () => {
         <section className="section-tight cats">
           <div className="container">
             <motion.header className="sec-head" {...rise()}>
-              <h2 className="display">تسوّق حسب القماش</h2>
+              <h2 className="display">تسوّق حسب الفئة</h2>
               <Link to="/products" className="section-link">
-                كل الأقمشة
+                كل الأجهزة
               </Link>
             </motion.header>
             <div className="cat-row">
@@ -179,7 +170,7 @@ const Home: React.FC = () => {
                       )}
                     </span>
                     <span className="cat-label">{c.name}</span>
-                    <span className="cat-hint meta">قرّب لترى النسج</span>
+                    <span className="cat-hint meta">اكتشف الفئة</span>
                   </Link>
                 </motion.div>
               ))}
@@ -188,22 +179,19 @@ const Home: React.FC = () => {
         </section>
       )}
 
-      {/* ٤. الوقفة */}
-      <section className="section band band-caramel stance">
+      {/* ٤. ما نلتزم به */}
+      <section className="section band stance">
         <div className="container">
           <motion.h2 className="display stance-title" {...rise()}>
-            أربع وقفات. اختر التي تشبهك.
+            أربعة أشياء نلتزم بها في كل طلب.
           </motion.h2>
           <div className="stance-row">
-            {STANCES.map((s, i) => (
+            {PROMISES.map((s, i) => (
               <motion.div key={s.name} {...rise(i)}>
-                <Link
-                  to={`/products?search=${encodeURIComponent(s.name)}`}
-                  className="stance-item"
-                >
+                <div className="stance-item">
                   <span className="stance-name display">{s.name}</span>
                   <span className="stance-note">{s.note}</span>
-                </Link>
+                </div>
               </motion.div>
             ))}
           </div>
@@ -214,7 +202,7 @@ const Home: React.FC = () => {
       <section className="section">
         <div className="container">
           <motion.header className="sec-head" {...rise()}>
-            <h2 className="display">على الرف</h2>
+            <h2 className="display">الأكثر طلباً</h2>
             <Link to="/products" className="section-link">
               عرض الكل
             </Link>
@@ -229,31 +217,31 @@ const Home: React.FC = () => {
             </div>
           ) : (
             <p className="quiet-note">
-              الرف فارغ. أضف أول طاقة من لوحة التحكم لتظهر هنا.
+              لا توجد منتجات بعد. أضف أول جهاز من لوحة التحكم ليظهر هنا.
             </p>
           )}
         </div>
       </section>
 
-      {/* ٦. الطاقة الكاملة */}
+      {/* ٦. الملحقات */}
       <section className="roll">
         <div className="container roll-grid">
           <motion.div className="roll-photo" {...rise()}>
             <img
-              src="/images/stack-folded.jpg"
-              alt="طاقات مطوية على الرف"
+              src="/images/accessories.svg"
+              alt="سماعات رأس وعلبة سماعات لاسلكية وشاحن"
               loading="lazy"
             />
           </motion.div>
           <motion.div className="roll-text" {...rise(1)}>
-            <span className="meta roll-eyebrow">الطاقة الكاملة</span>
-            <h2 className="display">تكفي خمسة ثياب بسعر واحد</h2>
+            <span className="meta roll-eyebrow">الملحقات</span>
+            <h2 className="display">كل ما يكمّل جهازك</h2>
             <p>
-              تشتري الطول كاملاً ويقصّه خيّاطك كما تحب. العرض والوزن مكتوبان على
-              كل طاقة قبل الشراء.
+              شواحن، كابلات، سماعات وأغطية مختارة لتعمل مع جهازك من أول مرة.
+              التوافق مكتوب على كل ملحق قبل الشراء.
             </p>
-            <Link to="/products?search=طاقة" className="btn btn-primary btn-lg">
-              تصفّح الطاقات
+            <Link to="/products?search=شاحن" className="btn btn-primary btn-lg">
+              تصفّح الملحقات
             </Link>
           </motion.div>
         </div>

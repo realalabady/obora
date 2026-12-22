@@ -1039,7 +1039,7 @@ const Products: React.FC = () => {
                         <input
                           type="text"
                           className="form-control spec-key"
-                          placeholder="المواصفة (مثل: الوزن)"
+                          placeholder="المواصفة (مثل: المعالج)"
                           value={key}
                           onChange={(e) => {
                             const newSpecs = { ...formData.specs };

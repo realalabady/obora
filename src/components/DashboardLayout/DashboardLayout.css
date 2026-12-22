@@ -149,7 +149,7 @@
 }
 
 .sidebar-nav .nav-link.active {
-  background: rgba(217, 119, 87, 0.12);
+  background: rgba(22, 125, 141, 0.12);
   color: var(--primary);
   font-weight: 600;
 }
@@ -471,12 +471,12 @@
 }
 
 .notification-icon.payment {
-  background: rgba(120, 140, 93, 0.14);
+  background: rgba(22, 125, 141, 0.14);
   color: var(--accent-green);
 }
 
 .notification-icon.alert {
-  background: rgba(217, 119, 87, 0.14);
+  background: rgba(22, 125, 141, 0.14);
   color: var(--primary);
 }
 

@@ -6,66 +6,76 @@
 
 :root {
   /* ============================================================
-     لوحة العميل: كستنائي، كراميل، زيتوني، قمحي.
-     أربعة ألوان فقط تحمل الصفحة، مع عاجي فاتح للأسطح.
+     لوحة TechMore: كحلي، تركوازي، ثلجي، رمادي فاتح.
+     أربعة ألوان فقط تحمل الصفحة.
      ============================================================ */
-  --chestnut: #622b14;
-  --caramel: #995f2f;
-  --olive: #978f66;
-  --wheat: #e4d6a9;
+  --navy: #071b2b;
+  --teal: #167d8d;
+  --ice: #b9e4e8;
+  --mist: #eeeeee;
+
+  /* درجات مشتقة من الأربعة */
+  --navy-deep: #04111c;
+  --navy-soft: #0f2c42;
+  --teal-deep: #0f5f6b;
+  --ice-soft: #dcf1f3;
 
   /* الأسطح */
-  --cream: #fbf8f2;
-  --ivory: #f5efe4;
-  --sand: #ece3d2;
+  --cream: var(--mist);
+  --ivory: #f6f7f7;
+  --sand: #e2e6e8;
   --paper: #ffffff;
 
   /* الحبر */
-  --ink: #2a1a10;
-  --ink-soft: #6d5c4c;
-  --ink-faint: #9b8a79;
-  --line: rgba(42, 26, 16, 0.14);
-  --line-soft: rgba(42, 26, 16, 0.08);
+  --ink: var(--navy);
+  --ink-soft: #4a5d6b;
+  --ink-faint: #8796a1;
+  --line: rgba(7, 27, 43, 0.14);
+  --line-soft: rgba(7, 27, 43, 0.08);
 
-  --oxblood: #7a2f25;
-  --ok: #5d6b45;
+  --oxblood: #b3261e;
+  --ok: #1e8a5a;
 
   /* أسماء سابقة لا تزال مستعملة في بقية الصفحات ولوحة التحكم */
-  --cocoa: var(--chestnut);
-  --cocoa-deep: #4a2010;
-  --espresso: #2a1a10;
-  --camel: var(--caramel);
-  --cashmere: var(--wheat);
+  --chestnut: var(--navy);
+  --caramel: var(--teal);
+  --olive: var(--teal);
+  --wheat: var(--ice);
+  --cocoa: var(--navy);
+  --cocoa-deep: var(--navy-deep);
+  --espresso: var(--navy);
+  --camel: var(--teal);
+  --cashmere: var(--ice);
   --bone: var(--ivory);
   --bone-deep: var(--sand);
   --bg: var(--cream);
   --surface: var(--paper);
-  --mid: #b9a98f;
-  --primary: var(--chestnut);
-  --primary-dark: #4a2010;
-  --forest: var(--chestnut);
-  --forest-deep: #2a1a10;
-  --forest-soft: var(--caramel);
-  --amber: var(--caramel);
-  --amber-soft: var(--wheat);
-  --oud: var(--chestnut);
-  --oud-deep: #4a2010;
-  --brass: var(--caramel);
-  --midnight: #2a1a10;
-  --indigo: var(--olive);
-  --accent-blue: var(--olive);
+  --mid: #9fb3bf;
+  --primary: var(--teal);
+  --primary-dark: var(--teal-deep);
+  --forest: var(--navy);
+  --forest-deep: var(--navy-deep);
+  --forest-soft: var(--teal);
+  --amber: var(--teal);
+  --amber-soft: var(--ice);
+  --oud: var(--teal);
+  --oud-deep: var(--teal-deep);
+  --brass: var(--teal);
+  --midnight: var(--navy);
+  --indigo: var(--navy-soft);
+  --accent-blue: var(--teal);
   --accent-green: var(--ok);
   --danger: var(--oxblood);
   --sale: var(--oxblood);
-  --secondary: var(--olive);
+  --secondary: var(--teal);
   --success: var(--ok);
-  --warning: var(--caramel);
+  --warning: #c98a12;
   --dark: var(--ink);
   --light: var(--cream);
   --gray: var(--ink-soft);
   --border: var(--line);
 
-  --display: "Amiri", "Noto Naskh Arabic", Georgia, serif;
+  --display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
   --sans: "IBM Plex Sans Arabic", "SF Pro Display", "Helvetica Neue", sans-serif;
   --mono: "IBM Plex Mono", "SF Mono", ui-monospace, monospace;
 
@@ -77,9 +87,9 @@
   --radius: 8px;
   --radius-lg: 14px;
 
-  --shadow-sm: 0 1px 2px rgba(42, 26, 16, 0.04);
-  --shadow-md: 0 4px 18px rgba(42, 26, 16, 0.07);
-  --shadow-lg: 0 18px 50px rgba(42, 26, 16, 0.1);
+  --shadow-sm: 0 1px 2px rgba(7, 27, 43, 0.04);
+  --shadow-md: 0 4px 18px rgba(7, 27, 43, 0.07);
+  --shadow-lg: 0 18px 50px rgba(7, 27, 43, 0.1);
   --shadow-primary: var(--shadow-md);
   --shadow-success: var(--shadow-md);
   --shadow-danger: var(--shadow-md);
@@ -244,7 +254,7 @@ textarea {
 
 /* ============================================
    خط الطيّة — توقيع العلامة
-   فاصل ينكسر ويزيح، كطيّة في القماش
+   فاصل ينكسر ويزيح، كخط دائرة مطبوعة
    ============================================ */
 .fold-rule {
   position: relative;
@@ -344,7 +354,7 @@ textarea {
 }
 
 .btn-success:hover {
-  background: #445c40;
+  background: #17704a;
 }
 
 .btn-outline {
@@ -364,7 +374,7 @@ textarea {
 }
 
 .btn-danger:hover {
-  background: #74251f;
+  background: #8e1d17;
 }
 
 .btn-ghost {
@@ -425,7 +435,7 @@ textarea {
 .form-textarea:focus {
   outline: none;
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(74, 58, 44, 0.08);
+  box-shadow: 0 0 0 3px rgba(22, 125, 141, 0.08);
 }
 
 .form-input:hover:not(:focus),
@@ -554,22 +564,22 @@ textarea {
 }
 
 .badge-success {
-  background: #edf1ec;
-  color: #3c5538;
+  background: #e3f3ec;
+  color: #17704a;
 }
 
 .badge-warning {
-  background: #f7efe3;
-  color: #7d5c2c;
+  background: #fbf1dc;
+  color: #8a5d08;
 }
 
 .badge-danger {
-  background: #f6e9e8;
+  background: #fbe9e8;
   color: var(--sale);
 }
 
 .badge-info {
-  background: #e9edf1;
+  background: var(--ice-soft);
   color: var(--indigo);
 }
 
@@ -613,7 +623,7 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.82) contrast(1.02);
+  filter: none;
   transition: transform 900ms var(--ease);
 }
 
@@ -757,17 +767,17 @@ textarea {
 .band {
   background: var(--chestnut);
   color: var(--wheat);
-  --ink: #f6eedd;
-  --ink-soft: #d9c9a8;
-  --line: rgba(228, 214, 169, 0.22);
-  --line-soft: rgba(228, 214, 169, 0.12);
+  --ink: #f2fafb;
+  --ink-soft: #a9cdd3;
+  --line: rgba(185, 228, 232, 0.22);
+  --line-soft: rgba(185, 228, 232, 0.12);
   --paper: var(--caramel);
   --cream: var(--chestnut);
   --ivory: var(--chestnut);
   --bone: var(--chestnut);
-  --sand: #4a2010;
-  --bone-deep: #4a2010;
-  --mid: #b79a74;
+  --sand: var(--navy-soft);
+  --bone-deep: var(--navy-soft);
+  --mid: #6f93a3;
 }
 
 .band-caramel {
@@ -775,7 +785,7 @@ textarea {
   --cream: var(--caramel);
   --ivory: var(--caramel);
   --bone: var(--caramel);
-  --paper: #a96d39;
+  --paper: #1b8d9e;
 }
 
 .band h1,
@@ -790,11 +800,11 @@ textarea {
 }
 
 .band .btn-primary:hover {
-  background: #f0e6c4;
+  background: #ffffff;
 }
 
 .band .btn-secondary {
-  border-color: rgba(228, 214, 169, 0.4);
+  border-color: rgba(185, 228, 232, 0.4);
   color: var(--wheat);
 }
 

@@ -60,7 +60,7 @@
   padding: 15px;
   position: sticky;
   top: 20px;
-  box-shadow: 0 2px 8px rgba(20, 20, 19, 0.06);
+  box-shadow: 0 2px 8px rgba(7, 27, 43, 0.06);
 }
 
 .legal-admin-tabs .tab-btn {
@@ -101,7 +101,7 @@
 .legal-admin-card {
   background: white;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(20, 20, 19, 0.06);
+  box-shadow: 0 2px 8px rgba(7, 27, 43, 0.06);
   overflow: hidden;
 }
 

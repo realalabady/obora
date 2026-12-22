@@ -10,7 +10,7 @@
   margin: 0 auto;
   background: #fff;
   border-radius: 24px;
-  box-shadow: var(--shadow-lg, 0 12px 40px rgba(20, 20, 19, 0.08));
+  box-shadow: var(--shadow-lg, 0 12px 40px rgba(7, 27, 43, 0.08));
   padding: 48px 32px;
   text-align: center;
 }
@@ -33,7 +33,7 @@
 
 .confirmation-card h1 {
   font-size: 26px;
-  color: var(--dark, #141413);
+  color: var(--dark, #071b2b);
   margin-bottom: 8px;
 }
 
@@ -60,7 +60,7 @@
 .confirmation-order-box .order-number {
   font-size: 22px;
   font-weight: 800;
-  color: var(--primary, #d97757);
+  color: var(--primary, #167d8d);
   font-variant-numeric: tabular-nums;
 }
 
@@ -68,7 +68,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--dark, #141413);
+  color: var(--dark, #071b2b);
   margin-bottom: 12px;
 }
 

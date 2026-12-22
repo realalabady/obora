@@ -15,7 +15,7 @@ const Products: React.FC = () => {
   const featuredParam = searchParams.get("featured");
   const searchParam = searchParams.get("search");
 
-  // فلترة الأقمشة
+  // فلترة المنتجات
   let filteredProducts = [...products];
 
   // فلتر حسب التصنيف
@@ -27,15 +27,15 @@ const Products: React.FC = () => {
     );
   }
 
-  // فلتر الأقمشة المختارة
+  // فلتر المنتجات المختارة
   if (featuredParam === "true") {
     filteredProducts = filteredProducts.filter((p) => p.featured);
   }
 
   // فلتر البحث: من رابط الصفحة وحده.
   // كان يقرأ أيضاً searchQuery العام، وهو نص حقل البحث في الرأس ويبقى في
-  // الذاكرة بعد إغلاق طبقة البحث. فمن بحث عن "كوري" ثم فتح "كل الأقمشة"
-  // يرى ثلاثة أصناف فقط وعنوان الصفحة يقول "كل الأقمشة"، بلا أي إشارة
+  // الذاكرة بعد إغلاق طبقة البحث. فمن بحث عن "كوري" ثم فتح "كل الأجهزة"
+  // يرى ثلاثة أصناف فقط وعنوان الصفحة يقول "كل الأجهزة"، بلا أي إشارة
   // إلى وجود فلتر. الفلتر الخفي أسوأ من غياب الفلتر.
   const activeSearch = searchParam;
   if (activeSearch) {
@@ -77,7 +77,7 @@ const Products: React.FC = () => {
       return cat?.name || categoryParam;
     }
     if (activeSearch) return `نتائج البحث: ${activeSearch}`;
-    return "كل الأقمشة";
+    return "كل الأجهزة";
   };
 
   return (
@@ -140,7 +140,7 @@ const Products: React.FC = () => {
             <ul className="category-list">
               <li>
                 <Link to="/products" className={!categoryParam ? "active" : ""}>
-                  كل الأقمشة
+                  كل الأجهزة
                 </Link>
               </li>
               {categories.map((cat) => (
@@ -166,10 +166,10 @@ const Products: React.FC = () => {
           </div>
         ) : (
           <div className="no-products">
-            <p>لا توجد أقمشة</p>
+            <p>لا توجد منتجات</p>
             {categoryParam && (
               <Link to="/products" className="btn btn-primary">
-                عرض كل الأقمشة
+                عرض كل الأجهزة
               </Link>
             )}
           </div>

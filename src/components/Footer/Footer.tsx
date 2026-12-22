@@ -6,18 +6,18 @@ import "./Footer.css";
 
 // بلا أيقونات: الخدمات تُقال بالكلمة والرقم، لا بالرمز.
 const SERVICE =
-  "شحن ٤ أيام عمل داخل المنطقة الشرقية و٧ أيام لباقي المملكة، ومجاني فوق ٢٥٠ ر.س. استرجاع خلال ٧ أيام على الطاقة غير المقصوصة.";
+  "شحن ٤ أيام عمل داخل المنطقة الشرقية و٧ أيام لباقي المملكة، ومجاني فوق ٢٥٠ ر.س. استرجاع خلال ٧ أيام على الأجهزة المغلقة بتغليفها الأصلي.";
 
 // السجل التجاري — من businessInfo (الإعدادات)، وقيمه الافتراضية هي أرقام شهادة
 // وزارة التجارة في src/config/business.ts. مصدر واحد مع الفاتورة، فلا يختلف
 // التذييل عن المستند المطبوع.
-const FABRIC_LINKS = [
-  { to: "/products?search=صوف", label: "الأصواف الشتوية" },
-  { to: "/products?search=قطن", label: "القطن الصيفي" },
-  { to: "/products?search=مقلم", label: "المقلّم" },
-  { to: "/products?search=سادة", label: "السادة" },
-  { to: "/products?search=طاقة", label: "الطاقات الكاملة" },
-  { to: "/products", label: "كل الأقمشة" },
+const DEVICE_LINKS = [
+  { to: "/products?search=جوال", label: "الجوالات" },
+  { to: "/products?search=لابتوب", label: "اللابتوبات" },
+  { to: "/products?search=سماعة", label: "الصوتيات" },
+  { to: "/products?search=ساعة", label: "الساعات الذكية" },
+  { to: "/products?search=شاحن", label: "الشواحن والملحقات" },
+  { to: "/products", label: "كل الأجهزة" },
 ];
 
 const Footer: React.FC = () => {
@@ -42,8 +42,8 @@ const Footer: React.FC = () => {
             <div className="footer-section footer-brand">
               <h3 className="footer-wordmark display">{storeName}</h3>
               <p className="footer-about">
-                بيت أقمشة ثياب رجالية. نختار الطاقة بالوزن والوقفة وبلد النسج،
-                ونكتب مواصفتها كاملة قبل أن تشتريها.
+                متجر أجهزة إلكترونية أصلية. نكتب مواصفات كل جهاز وضمانه
+                كاملة قبل أن تشتريه.
               </p>
               <div className="footer-social">
                 <a href="https://instagram.com" target="_blank" rel="noreferrer">
@@ -61,9 +61,9 @@ const Footer: React.FC = () => {
             </div>
 
             <div className="footer-section">
-              <h4 className="footer-title meta">الأقمشة</h4>
+              <h4 className="footer-title meta">الأجهزة</h4>
               <ul className="footer-links">
-                {FABRIC_LINKS.map((l) => (
+                {DEVICE_LINKS.map((l) => (
                   <li key={l.label}>
                     <Link to={l.to}>{l.label}</Link>
                   </li>
@@ -167,7 +167,7 @@ const Footer: React.FC = () => {
           <p className="meta">
             © {new Date().getFullYear()} {storeName} · جميع الحقوق محفوظة
           </p>
-          <p className="meta footer-line">قماشٌ يعرف وقفته</p>
+          <p className="meta footer-line">تقنية تعمل كما وُعدت</p>
         </div>
       </div>
     </footer>

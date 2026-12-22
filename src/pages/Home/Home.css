@@ -37,7 +37,7 @@
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  background: var(--sand);
+  background: var(--navy);
 }
 
 .hero-layer {
@@ -58,16 +58,15 @@
   object-position: var(--pos, 50% 50%);
 }
 
-/* تدرّج خفيف من جهة النص فقط، لضمان التباين بلا تغطية الصورة */
+/* تدرّج كحلي من جهة النص (اليمين) فقط، لضمان التباين بلا تغطية الأجهزة */
 .hero-scrim {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    to top,
-    rgba(238, 228, 211, 0.62) 0%,
-    rgba(238, 228, 211, 0.4) 14%,
-    rgba(238, 228, 211, 0.12) 30%,
-    rgba(238, 228, 211, 0) 44%
+    to left,
+    rgba(7, 27, 43, 0.92) 0%,
+    rgba(7, 27, 43, 0.7) 26%,
+    rgba(7, 27, 43, 0) 52%
   );
   pointer-events: none;
 }
@@ -76,7 +75,8 @@
 .hero-inner {
   position: absolute;
   inset-inline: 0;
-  bottom: 60px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 2;
   width: 100%;
 }
@@ -89,23 +89,24 @@
 
 .hero-eyebrow {
   display: block;
-  color: var(--caramel);
+  color: var(--ice);
   margin-bottom: 16px;
 }
 
 .hero-title {
   font-size: clamp(2rem, 3.8vw, 3.2rem);
   line-height: 1.08;
-  color: var(--chestnut);
-  margin-bottom: 10px;
+  color: #ffffff;
+  margin-bottom: 14px;
   max-width: 13ch;
 }
 
 .hero-lede {
   font-size: clamp(15px, 1.4vw, 17px);
   line-height: 1.8;
-  color: var(--ink);
+  color: var(--ice);
   max-width: 42ch;
+  margin-bottom: 28px;
 }
 
 .hero-buttons {
@@ -127,8 +128,31 @@
 
 /* التدرّج خفّ، فلا يعود الحبر الباهت مقروءاً فوق الصورة. */
 .hero-caption {
-  color: var(--ink);
-  text-shadow: 0 1px 2px rgba(251, 248, 242, 0.55);
+  color: var(--ice);
+}
+
+/* الأزرار فوق خلفية كحلية على المكتب */
+@media (min-width: 981px) {
+  .hero .btn-primary {
+    background: var(--teal);
+    color: #ffffff;
+  }
+
+  .hero .btn-primary:hover {
+    background: #ffffff;
+    color: var(--navy);
+  }
+
+  .hero .btn-outline {
+    border-color: rgba(185, 228, 232, 0.55);
+    color: #ffffff;
+  }
+
+  .hero .btn-outline:hover {
+    background: var(--ice);
+    border-color: var(--ice);
+    color: var(--navy);
+  }
 }
 
 .hero-dots {
@@ -139,14 +163,14 @@
 .hero-dot {
   width: 26px;
   height: 2px;
-  background: rgba(42, 26, 16, 0.38);
+  background: rgba(185, 228, 232, 0.35);
   border-radius: 2px;
   transition: background 260ms var(--ease);
   padding: 0;
 }
 
 .hero-dot.is-on {
-  background: var(--chestnut);
+  background: var(--ice);
 }
 
 /* ============================================
@@ -184,7 +208,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* تكبير حقيقي للنسج عند المرور: الخيوط هي المنتج، فليراها الزائر */
+  /* تكبير خفيف عند المرور */
   transform: scale(1);
   transform-origin: center;
   transition: transform 700ms var(--ease);
@@ -193,7 +217,7 @@
 
 .cat:hover .cat-ring img,
 .cat:focus-visible .cat-ring img {
-  transform: scale(2.6);
+  transform: scale(1.08);
 }
 
 .cat:hover .cat-ring,
@@ -241,7 +265,7 @@
   .cat-ring img,
   .cat:hover .cat-ring img {
     transition: none;
-    transform: scale(1.4);
+    transform: scale(1);
   }
 }
 
@@ -275,12 +299,12 @@
 .stance-note {
   font-size: 13px;
   line-height: 1.7;
-  color: #efe3c6;
-  opacity: 0.8;
+  color: var(--ice);
+  opacity: 0.85;
 }
 
 /* ============================================
-   ٦. الطاقة
+   ٦. الملحقات
    ============================================ */
 .roll {
   padding-block: var(--section);
@@ -333,8 +357,7 @@
    الجوال
    ============================================ */
 @media (max-width: 980px) {
-  /* العمل الفني مربّع: نعرضه كاملاً على الجوال بدل قصّ الشعار في منتصف
-     الكلمة. الأزرار تجلس على الأرضية الفارغة أسفل الصورة. */
+  /* العمل الفني مربّع على الجوال. النص والأزرار تنزل تحت الصورة. */
   .hero-stage {
     aspect-ratio: 1 / 1;
     min-height: 0;
@@ -344,25 +367,37 @@
 
   .hero-inner {
     position: static;
-    padding-block: 20px 4px;
+    transform: none;
+    padding-block: 24px 4px;
+  }
+
+  .hero-eyebrow {
+    color: var(--teal);
+  }
+
+  .hero-title {
+    color: var(--navy);
+  }
+
+  .hero-lede {
+    color: var(--ink-soft);
   }
 
   .hero-buttons .btn {
     flex: 1 1 100%;
   }
 
-  /* قصّة رأسية ضيّقة: نحتاج نقطة تركيز أخرى وإلا خرج الرجل من الكادر */
+  /* قصّة رأسية ضيّقة: نقطة تركيز مستقلة */
   .hero-img {
     object-position: var(--pos-m, var(--pos, 50% 50%));
   }
 
-  /* الأزرار خرجت من فوق الصورة، فلم يبقَ ما يحتاج تغطية سوى سطر المواصفة */
+  /* النص خرج من فوق الصورة، فلم يبقَ ما يحتاج تغطية سوى سطر التسمية */
   .hero-scrim {
     background: linear-gradient(
       to top,
-      rgba(238, 228, 211, 0.9) 0%,
-      rgba(238, 228, 211, 0.42) 12%,
-      rgba(238, 228, 211, 0) 26%
+      rgba(7, 27, 43, 0.75) 0%,
+      rgba(7, 27, 43, 0) 22%
     );
   }
 

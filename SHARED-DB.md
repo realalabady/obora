@@ -314,7 +314,7 @@ Stores in `estore2`: `almakhzen`, `homecare`, `techmore`.
 
 ```bash
 FIRESTORE_DATABASE_ID=estore2 GCLOUD_PROJECT=estore-8f76b \
-  node functions/scripts/create-store.js techmore "TechMore" <adminUid> https://techmore.web.app
+  node functions/scripts/create-store.js techmore "TechMore" <adminUid> https://techmore-store.web.app
 ```
 
 > Cloud Functions in **this** repo are the pre-multi-tenant version: they read top-level

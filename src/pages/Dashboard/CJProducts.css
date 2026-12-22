@@ -97,7 +97,7 @@
 
 .cj-product-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(20, 20, 19, 0.08);
+  box-shadow: 0 8px 24px rgba(7, 27, 43, 0.08);
 }
 
 .cj-product-card .product-image-bg {

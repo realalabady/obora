@@ -27,7 +27,7 @@
   background: white;
   border-radius: 10px;
   margin-bottom: 25px;
-  box-shadow: 0 2px 8px rgba(20, 20, 19, 0.06);
+  box-shadow: 0 2px 8px rgba(7, 27, 43, 0.06);
 }
 
 .filter-toggle {
@@ -110,7 +110,7 @@
   padding: 20px;
   border-radius: 10px;
   margin-bottom: 25px;
-  box-shadow: 0 2px 8px rgba(20, 20, 19, 0.06);
+  box-shadow: 0 2px 8px rgba(7, 27, 43, 0.06);
 }
 
 .filters-sidebar h3 {
