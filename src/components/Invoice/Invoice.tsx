@@ -53,7 +53,7 @@ const Invoice: React.FC<InvoiceProps> = ({ order, business, storeInfo }) => {
   const payment = paymentLabel(order.paymentMethod);
   const paid = order.paymentStatus === "paid";
 
-  const legalName = business.legalName || storeInfo.storeName || "TechMore";
+  const legalName = business.legalName || storeInfo.storeName || "Obora";
   const words = amountToArabicWords(totals.total);
   const address = order.address;
 

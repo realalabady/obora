@@ -109,7 +109,7 @@ const Home: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease }}
           >
-            <span className="meta hero-eyebrow">TechMore · أجهزة أصلية</span>
+            <span className="meta hero-eyebrow">Obora · أجهزة أصلية</span>
             <h1 className="display hero-title">تقنية تعمل كما وُعدت</h1>
             <p className="hero-lede">
               جوالات، لابتوبات، صوتيات وساعات ذكية. أصلية، بضمان مكتوب وسعر

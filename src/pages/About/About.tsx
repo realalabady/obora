@@ -27,7 +27,7 @@ const CRITERIA = [
 
 const About: React.FC = () => {
   const { storeInfo } = useStore();
-  const storeName = storeInfo.storeName || "TechMore";
+  const storeName = storeInfo.storeName || "Obora";
   const revealRef = useReveal<HTMLDivElement>();
 
   return (

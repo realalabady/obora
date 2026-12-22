@@ -5,12 +5,12 @@ import { categoryPath, isInFooter } from "../../utils/storefront";
 import { whatsAppLink } from "../../utils/whatsapp";
 import "./Footer.css";
 
-// السجل التجاري — من businessInfo (الإعدادات)، وقيمه الافتراضية هي أرقام شهادة
-// وزارة التجارة في src/config/business.ts. مصدر واحد مع الفاتورة، فلا يختلف
+// السجل التجاري — من businessInfo (الإعدادات)، وقيمه الافتراضية فارغة في
+// src/config/business.ts حتى يُدخلها الأدمن. مصدر واحد مع الفاتورة، فلا يختلف
 // التذييل عن المستند المطبوع.
 const Footer: React.FC = () => {
   const { storeInfo, businessInfo, categories } = useStore();
-  const storeName = storeInfo.storeName || "TechMore";
+  const storeName = storeInfo.storeName || "Obora";
   const crNumber = businessInfo.crNumber;
   const crUnified = businessInfo.crUnifiedNumber;
   const crVerifyUrl = businessInfo.crVerifyUrl;
@@ -60,7 +60,7 @@ const Footer: React.FC = () => {
               <h4 className="footer-title meta">المتجر</h4>
               <ul className="footer-links">
                 <li>
-                  <Link to="/about">عن TechMore</Link>
+                  <Link to="/about">عن Obora</Link>
                 </li>
                 <li>
                   <Link to="/contact">تواصل</Link>

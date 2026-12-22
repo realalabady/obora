@@ -55,8 +55,8 @@ const Settings: React.FC = () => {
 
   const [storeSettings, setStoreSettings] = useState({ ...DEFAULT_STORE_INFO });
 
-  // الهوية النظامية — تُطبع على كل فاتورة، فالقيم الافتراضية هي أرقام الشهادة
-  // الحقيقية حتى لا يصدر مستند ناقص قبل أول حفظ.
+  // الهوية النظامية — تُطبع على كل فاتورة. القيم الافتراضية فارغة، فأدخل أرقام
+  // الشهادة قبل إصدار أول فاتورة.
   const [businessSettings, setBusinessSettings] = useState<BusinessInfo>(
     DEFAULT_BUSINESS_INFO,
   );
@@ -105,7 +105,7 @@ const Settings: React.FC = () => {
     smtpUser: "",
     smtpPassword: "",
     fromEmail: "",
-    fromName: "TechMore",
+    fromName: "Obora",
   });
   const [emailLoading, setEmailLoading] = useState(false);
 

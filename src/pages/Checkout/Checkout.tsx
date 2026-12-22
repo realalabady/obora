@@ -328,7 +328,7 @@ const Checkout: React.FC = () => {
     pickupLocation.address.trim() ||
     storeInfo.storeAddress ||
     storeInfo.storeName ||
-    "TechMore";
+    "Obora";
   const pickupEmbed = pickupMapEmbedSrc(pickupLocation);
   const pickupLink = pickupMapLink(pickupLocation);
 

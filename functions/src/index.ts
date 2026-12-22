@@ -55,7 +55,7 @@ function wrapError(error: unknown): never {
 const STORE_BASE_URL =
   process.env.STORE_BASE_URL ||
   functions.config().store?.base_url ||
-  "https://techmore-store.web.app";
+  "https://obora-store.web.app";
 
 // Generic store brand fallback (buyer overrides via settings/store.storeName).
 const STORE_BRAND_FALLBACK =

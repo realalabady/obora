@@ -310,11 +310,20 @@ live there, with the same `stores/{storeId}/...` layout, the same rules and the 
 | Deploy | `firebase.json` → `"firestore": { "database": "estore2" }`, so `firestore:rules` / indexes go to estore2. |
 | Storage | No separate bucket: the shared `estore-8f76b.firebasestorage.app`, isolated by the `stores/{storeId}/` prefix. |
 
-Stores in `estore2`: `almakhzen`, `homecare`, `techmore`.
+Stores in `estore2`: `almakhzen`, `homecare`, `obora` (this repo), plus other stores that have
+their own repos. Never write to a store other than `obora` from here.
+
+`obora` was created on 2026-12-22 with the root doc, `settings/store` and one admin. `products`,
+`categories`, `orders` and `contactMessages` appear on first write (Firestore has no empty
+collections). Only cash on delivery is enabled until bank, pickup, Tabby or Tamara details are
+entered in the dashboard. Storage folders: `stores/obora/{products,categories,storefront}/`.
+
+The hosting site in `firebase.json` is `obora-store`. Create it before the first deploy:
+`firebase hosting:sites:create obora-store`.
 
 ```bash
 FIRESTORE_DATABASE_ID=estore2 GCLOUD_PROJECT=estore-8f76b \
-  node functions/scripts/create-store.js techmore "TechMore" <adminUid> https://techmore-store.web.app
+  node functions/scripts/create-store.js obora "Obora" <adminUid>
 ```
 
 > Cloud Functions in **this** repo are the pre-multi-tenant version: they read top-level

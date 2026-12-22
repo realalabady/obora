@@ -8,7 +8,7 @@
     "rules": "storage.rules"
   },
   "hosting": {
-    "site": "techmore-store",
+    "site": "obora-store",
     "public": "dist",
     "ignore": [
       "firebase.json",

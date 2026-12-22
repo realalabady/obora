@@ -133,7 +133,7 @@ const Register: React.FC = () => {
         <div className="login-box">
           <div className="login-header">
             <Link to="/" className="login-logo">
-              <span className="logo-text">{storeInfo.storeName || "TechMore"}</span>
+              <span className="logo-text">{storeInfo.storeName || "Obora"}</span>
             </Link>
             <h1>إنشاء حساب جديد</h1>
             <p>أنشئ حسابك للاستفادة من جميع المميزات</p>

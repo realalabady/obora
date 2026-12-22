@@ -22,7 +22,7 @@ const Header: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const cartCount = cart.reduce((n, item) => n + item.quantity, 0);
-  const storeName = storeInfo.storeName || "TechMore";
+  const storeName = storeInfo.storeName || "Obora";
   const accountLabel = user ? "حسابي" : "تسجيل الدخول";
   const menuLabel = menuOpen ? "إغلاق القائمة" : "القائمة";
 
@@ -33,7 +33,7 @@ const Header: React.FC = () => {
       .filter(isInHeader)
       .map((c) => ({ to: categoryPath(c), label: c.name })),
     { to: "/products?featured=true", label: "المختارة" },
-    { to: "/about", label: "عن TechMore" },
+    { to: "/about", label: "عن Obora" },
   ];
 
   useEffect(() => {
