@@ -38,6 +38,7 @@ export interface Product {
   images: string[];
   stock: number;
   featured: boolean;
+  showOnHome?: boolean; // يظهر في الصفحة الرئيسية (يختاره الأدمن)
   createdAt: Date;
   updatedAt: Date;
   specs?: Record<string, string>;
@@ -147,6 +148,10 @@ export interface Category {
   image?: string;
   subcategories?: Subcategory[];
   order: number;
+  // أين يظهر التصنيف في واجهة المتجر (القيم الافتراضية في utils/storefront.ts)
+  showInHeader?: boolean;
+  showInFooter?: boolean;
+  showOnHome?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }

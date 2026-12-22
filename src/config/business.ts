@@ -1,7 +1,8 @@
 // الهوية النظامية للمتجر — الاسم القانوني والسجل التجاري والرقم الضريبي.
 // المصدر المُحرَّر هو Firestore: stores/{storeId}/settings/store.business، تُحرّره
 // لوحة التحكم. القيم هنا هي القيم الافتراضية التي تظهر قبل أول حفظ. أرقام السجل
-// فارغة حتى تُدخل من الإعدادات، والواجهة تُخفي كتلة السجل ما دامت فارغة.
+// من شهادة السجل التجاري (وزارة التجارة، صدرت 23/02/2025). الرقم الوطني
+// الموحد هو رقم السجل في النظام الجديد. تُعدَّل من لوحة التحكم → الإعدادات.
 
 export interface BusinessInfo {
   legalName: string;
@@ -23,7 +24,7 @@ export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
   legalName: "TechMore",
   legalNameEn: "TechMore",
   crNumber: "",
-  crUnifiedNumber: "",
+  crUnifiedNumber: "7049123479",
   crVerifyUrl: "",
   vatNumber: "",
   vatRate: 15,

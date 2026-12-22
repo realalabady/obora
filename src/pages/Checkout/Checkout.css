@@ -60,7 +60,7 @@
 }
 
 .step-label {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .step-line {
@@ -109,6 +109,28 @@
   padding: 1.5rem;
 }
 
+.checkout-blocked {
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.checkout-blocked h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.4rem;
+}
+
+.checkout-blocked p {
+  margin-bottom: 1.5rem;
+  color: var(--gray);
+}
+
+.checkout-blocked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -123,7 +145,7 @@
 }
 
 .form-group label {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text);
   font-size: 0.9rem;
 }
@@ -215,29 +237,6 @@
 .option-content span {
   font-size: 0.85rem;
   color: var(--gray);
-}
-
-.bank-details {
-  margin-top: 1.5rem;
-  padding: 1rem;
-  background: var(--bg-light);
-  border-radius: 8px;
-}
-
-.bank-details h4 {
-  margin-bottom: 0.75rem;
-  color: var(--text);
-}
-
-.bank-details p {
-  margin-bottom: 0.5rem;
-  color: var(--gray);
-}
-
-.bank-details .note {
-  margin-top: 1rem;
-  color: var(--primary);
-  font-weight: 500;
 }
 
 /* Tamara Payment */
@@ -400,7 +399,7 @@
   font-size: 0.75rem;
   color: #636e72;
   margin-bottom: 0.3rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .tabby-installments .amount {
@@ -538,7 +537,7 @@
 
 .item-name {
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -548,7 +547,7 @@
 }
 
 .item-price {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--primary);
 }
 
@@ -833,4 +832,102 @@
   .order-success p {
     font-size: 0.95rem;
   }
+}
+
+/* ---------- توصيل أو استلام من المتجر ---------- */
+.fulfillment-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.fulfillment-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--sand);
+  border-radius: 12px;
+  background: var(--ivory);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.fulfillment-option input {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 16px;
+  accent-color: var(--teal);
+}
+
+.fulfillment-option strong {
+  font-size: 16.5px;
+  color: var(--navy);
+  padding-inline-end: 26px;
+}
+
+.fulfillment-option span {
+  font-size: 14px;
+  color: var(--teal-deep);
+}
+
+.fulfillment-option.active {
+  border-color: var(--teal);
+  background: var(--ice-soft);
+}
+
+.pickup-note {
+  margin: 6px 0 20px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--ice-soft);
+  border-inline-start: 3px solid var(--teal);
+}
+
+.pickup-note strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--navy);
+}
+
+.pickup-note p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--navy-soft);
+  line-height: 1.7;
+}
+
+@media (max-width: 560px) {
+  .fulfillment-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pickup-map {
+  display: block;
+  width: 100%;
+  height: 260px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mist);
+}
+
+.pickup-map-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pickup-map-link:hover {
+  background: var(--teal);
 }

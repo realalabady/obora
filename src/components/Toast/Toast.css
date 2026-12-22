@@ -1,6 +1,7 @@
 .toast-container {
   position: fixed;
-  top: 20px;
+  /* تحت الرأس، حتى لا يغطي زر السلة */
+  top: 84px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 9999;
@@ -22,14 +23,26 @@
   border: 1px solid var(--line, #e8e6dc);
   border-inline-start: 4px solid var(--mid, #b0aea5);
   color: var(--ink, #071b2b);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15.5px;
+  font-weight: 600;
   pointer-events: auto;
-  animation: toast-in 0.25s ease;
 }
 
-.toast-icon {
-  display: none;
+.toast-image {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--bone-deep);
+}
+
+.toast-action {
+  flex: none;
+  color: var(--teal);
+  font-size: 14.5px;
+  font-weight: 700;
+  border-bottom: 1px solid currentColor;
 }
 
 .toast-message {
@@ -43,7 +56,12 @@
   border: none;
   color: var(--gray, var(--ink-soft));
   display: inline-flex;
-  padding: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  line-height: 1;
   border-radius: 6px;
   flex-shrink: 0;
 }
@@ -55,37 +73,12 @@
 .toast-success {
   border-inline-start-color: var(--success, #788c5d);
 }
-.toast-success .toast-icon {
-  color: var(--success, #788c5d);
-}
 
 .toast-error {
   border-inline-start-color: var(--danger, #c0392b);
-}
-.toast-error .toast-icon {
-  color: var(--danger, #c0392b);
 }
 
 .toast-info {
   border-inline-start-color: var(--primary, #167d8d);
 }
-.toast-info .toast-icon {
-  color: var(--primary, #167d8d);
-}
 
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
-  }
-}

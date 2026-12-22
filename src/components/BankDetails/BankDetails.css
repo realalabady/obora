@@ -1,0 +1,50 @@
+/* TechMore — بيانات الحساب البنكي (الدفع وتأكيد الطلب) */
+
+.bank-details {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-light);
+  text-align: start;
+}
+
+.bank-details h4 {
+  margin-bottom: 0.75rem;
+  color: var(--text);
+}
+
+.bank-details dl {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.bank-details dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.bank-details dt {
+  min-width: 90px;
+  color: var(--gray);
+}
+
+.bank-details dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* نقرة واحدة تحدّد الرقم كاملاً للنسخ */
+.bank-iban {
+  user-select: all;
+  font-variant-numeric: tabular-nums;
+}
+
+.bank-details .bank-note {
+  margin: 1rem 0 0;
+  color: var(--primary);
+  font-weight: 600;
+}

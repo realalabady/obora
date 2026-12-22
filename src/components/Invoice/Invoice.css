@@ -13,18 +13,18 @@
   padding: var(--invoice-pad);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1.6;
 }
 
 /* الإنجليزية داخل السطر نفسه، لا تحته. */
 .invoice-en {
   font-family: var(--sans);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: none;
   color: var(--ink-faint);
-  font-weight: 400;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -51,8 +51,8 @@
 
 .invoice-wordmark-en {
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.26em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
   margin-block-start: 2px;
@@ -66,8 +66,8 @@
 
 .invoice-title-en {
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
   margin-block-start: 2px;
@@ -93,8 +93,8 @@
 .invoice-key {
   display: block;
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
   margin-block-end: 3px;
@@ -102,15 +102,15 @@
 
 .invoice-val {
   display: block;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .invoice-sub {
   display: block;
-  font-size: 10px;
-  font-weight: 400;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--ink-faint);
   white-space: nowrap;
   text-align: right;
@@ -139,18 +139,18 @@
 
 .invoice-party-title {
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
-  font-weight: 500;
+  font-weight: 600;
   padding-block-end: 6px;
   margin-block-end: 8px;
   border-block-end: 1px solid var(--line-soft);
 }
 
 .invoice-party-name {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 700;
   margin-block-end: 5px;
 }
@@ -171,20 +171,20 @@
 
 .invoice-party-list dt {
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 
 .invoice-party-list dd {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .invoice-party-line {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
@@ -194,7 +194,7 @@
   width: 100%;
   border-collapse: collapse;
   margin-block-start: 16px;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .invoice-items th {
@@ -202,12 +202,12 @@
   text-align: start;
   padding: 8px 9px;
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
   border-block-end: 1px solid var(--ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .invoice-items td {
@@ -246,7 +246,7 @@
 }
 
 .invoice-words p {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1.8;
 }
@@ -256,8 +256,8 @@
 }
 
 .invoice-notes {
-  font-weight: 400 !important;
-  font-size: 12px !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
   color: var(--ink-soft);
 }
 
@@ -277,14 +277,14 @@
 
 .invoice-totals dt {
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 
 .invoice-totals dd {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -353,14 +353,14 @@
 
 .invoice-verify-text,
 .invoice-issued {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-soft);
   line-height: 1.6;
 }
 
 .invoice-issued {
   color: var(--ink-faint);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* ==================== الجوال ====================
@@ -370,7 +370,7 @@
     --invoice-pad: 16px;
     border: none;
     border-radius: 0;
-    font-size: 12.5px;
+    font-size: 14px;
   }
 
   .invoice-wordmark {

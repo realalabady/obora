@@ -40,7 +40,7 @@ const DashboardHome: React.FC = () => {
   }, []);
 
   const formatNumber = (num: number) => {
-    return new Intl.NumberFormat("ar-SA").format(num);
+    return new Intl.NumberFormat("ar-SA-u-nu-latn").format(num);
   };
 
   // حساب التغيير الشهري الحقيقي
@@ -134,7 +134,7 @@ const DashboardHome: React.FC = () => {
         .filter((o) => o.status === "delivered")
         .reduce((s, o) => s + o.total, 0);
       data.push({
-        label: d.toLocaleDateString("ar-SA", { month: "short" }),
+        label: d.toLocaleDateString("ar-SA-u-nu-latn", { month: "short" }),
         revenue: rev,
       });
     }
@@ -416,9 +416,9 @@ const DashboardHome: React.FC = () => {
                       </td>
                       <td>
                         {order.createdAt instanceof Date
-                          ? order.createdAt.toLocaleDateString("ar-SA")
+                          ? order.createdAt.toLocaleDateString("ar-SA-u-nu-latn")
                           : new Date(order.createdAt).toLocaleDateString(
-                              "ar-SA",
+                              "ar-SA-u-nu-latn",
                             )}
                       </td>
                     </tr>

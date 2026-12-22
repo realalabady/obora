@@ -1,5 +1,6 @@
 import React, { useEffect, useState, lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./config/firebase";
 import { STORE_ID } from "./config/store";
@@ -56,6 +57,7 @@ const LegalPages = lazy(() => import("./pages/Dashboard/LegalPages"));
 
 // Styles
 import "./styles/globals.css";
+import "./styles/responsive.css";
 
 // Loading Spinner Component
 const PageLoader: React.FC = () => (
@@ -107,8 +109,13 @@ const App: React.FC = () => {
       setCategories(categories),
     );
     const unsubSettings = subscribeToSettings((settings) => {
-      if (settings?.store) setStoreInfo(settings.store);
-      if (settings?.business) setBusinessInfo(settings.business);
+      // الحقل الفارغ في قاعدة البيانات لا يمحو القيمة الافتراضية.
+      const filled = <T extends object>(o: T): Partial<T> =>
+        Object.fromEntries(
+          Object.entries(o).filter(([, v]) => v !== "" && v != null),
+        ) as Partial<T>;
+      if (settings?.store) setStoreInfo(filled(settings.store));
+      if (settings?.business) setBusinessInfo(filled(settings.business));
     });
     return () => {
       unsubProducts();
@@ -178,8 +185,9 @@ const App: React.FC = () => {
   }
 
   return (
-    <ToastProvider>
     <Router>
+    <ToastProvider>
+      <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Auth Routes */}
@@ -311,8 +319,8 @@ const App: React.FC = () => {
         />
         </Routes>
       </Suspense>
-    </Router>
     </ToastProvider>
+    </Router>
   );
 };
 

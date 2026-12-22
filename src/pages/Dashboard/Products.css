@@ -65,7 +65,7 @@
 .search-box input {
   flex: 1;
   border: none;
-  font-size: 14px;
+  font-size: 15.5px;
   background: transparent;
 }
 
@@ -93,11 +93,11 @@
   border: 2px solid var(--line);
   border-radius: 12px;
   background: var(--bg);
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--ink-soft);
   cursor: pointer;
   transition: all 0.3s ease;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .filter-select:hover {
@@ -151,7 +151,7 @@
 }
 
 .product-cell .product-id {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--mid);
 }
 
@@ -167,11 +167,11 @@
 .price-cell .current-price {
   font-weight: 700;
   color: var(--accent-green);
-  font-size: 15px;
+  font-size: 16.5px;
 }
 
 .price-cell .old-price {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--mid);
   text-decoration: line-through;
 }
@@ -185,7 +185,7 @@
   gap: 6px;
   padding: 8px 14px;
   border-radius: 25px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   transition: all 0.3s ease;
 }
@@ -247,9 +247,9 @@
 }
 
 .pagination-info {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--ink-soft);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .pagination-buttons {
@@ -262,7 +262,7 @@
   border: 2px solid var(--line);
   background: white;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -284,80 +284,6 @@
 .pagination-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-/* ============================================
-   🎭 PREMIUM MODAL
-   ============================================ */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-  padding: 20px;
-}
-
-.modal {
-  background: white;
-  border-radius: 24px;
-  width: 100%;
-  max-width: 700px;
-  max-height: 90vh;
-  overflow: hidden;
-  animation: slideIn 0.3s ease;
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 25px;
-  border-bottom: 1px solid var(--border);
-}
-
-.modal-header h2 {
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.close-btn {
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: var(--light);
-  border-radius: 50%;
-  font-size: 24px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.3s ease;
-}
-
-.close-btn:hover {
-  background: var(--line);
-}
-
-.modal-body {
-  padding: 25px;
-  max-height: 60vh;
-  overflow-y: auto;
 }
 
 .form-row {
@@ -459,16 +385,7 @@
   border: 2px dashed var(--border);
   border-radius: 8px;
   color: var(--gray);
-  font-size: 12px;
-}
-
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 20px 25px;
-  border-top: 1px solid var(--border);
-  background: var(--light);
+  font-size: 13.5px;
 }
 
 /* Product Source Badge */
@@ -485,7 +402,7 @@
   padding: 2px 8px;
   background: var(--bg);
   color: #0369a1;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   border-radius: 12px;
   border: 1px solid #bae6fd;
@@ -535,12 +452,12 @@
   font-weight: 600;
   color: #854d0e;
   min-width: 80px;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .supplier-value {
   color: #713f12;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .supplier-link {
@@ -548,8 +465,8 @@
   align-items: center;
   gap: 6px;
   color: var(--primary);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 600;
   text-decoration: none;
   padding: 4px 10px;
   background: white;
@@ -638,7 +555,7 @@
   padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  font-size: 13px;
+  font-size: 14.5px;
   transition: all 0.2s;
 }
 
@@ -663,7 +580,7 @@
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--gray);
   text-align: center;
 }
@@ -738,7 +655,7 @@
   border: 2px dashed var(--border);
   border-radius: 8px;
   color: var(--primary);
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -768,8 +685,8 @@
   background: var(--accent-blue);
   color: white;
   text-decoration: none;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   border-radius: 6px;
   transition: all 0.2s;
 }

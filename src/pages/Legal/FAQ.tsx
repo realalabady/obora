@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLegalContent } from "../../hooks/useLegalContent";
+import CareContact from "../../components/CareContact/CareContact";
 import "./Legal.css";
 
 // الأسئلة والأجوبة يحررها الأدمن من لوحة التحكم (/dashboard/legal) وتُحفظ في
@@ -62,6 +63,8 @@ const FAQ = () => {
             )}
           </div>
         )}
+
+        <CareContact className="legal-care" />
       </div>
     </div>
   );

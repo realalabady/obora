@@ -17,7 +17,7 @@
 
 .page-header p {
   color: var(--gray);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .header-actions {
@@ -30,7 +30,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15.5px;
   cursor: pointer;
 }
 
@@ -72,7 +72,7 @@
 }
 
 .card-label {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--gray);
   margin-bottom: 5px;
 }
@@ -88,7 +88,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 .card-change.positive { color: #10b981; }
@@ -137,7 +137,7 @@
 .reports-table th {
   background: var(--light);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--gray);
 }
 
@@ -154,7 +154,7 @@
 }
 
 .month-name {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .current-badge {
@@ -164,7 +164,7 @@
   background: var(--primary);
   color: white;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .revenue-cell {
@@ -225,14 +225,14 @@
 .bar-value {
   position: absolute;
   top: -25px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gray);
   white-space: nowrap;
 }
 
 .bar-label {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--gray);
 }
 

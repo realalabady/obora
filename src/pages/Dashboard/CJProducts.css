@@ -45,8 +45,8 @@
   padding: 10px 40px 10px 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 14px;
-  font-family: "Tajawal", sans-serif;
+  font-size: 15.5px;
+  font-family: var(--sans);
 }
 
 .cj-search-bar .search-input-wrapper .search-icon {
@@ -60,8 +60,8 @@
 .cj-search-bar button {
   padding: 10px 24px;
   border-radius: 8px;
-  font-size: 14px;
-  font-family: "Tajawal", sans-serif;
+  font-size: 15.5px;
+  font-family: var(--sans);
   font-weight: 600;
   cursor: pointer;
   border: none;
@@ -114,7 +114,7 @@
 }
 
 .cj-product-card .product-name {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--dark);
   margin-bottom: 8px;
@@ -127,7 +127,7 @@
 }
 
 .cj-product-card .product-sku {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--gray);
   margin-bottom: 8px;
 }
@@ -140,18 +140,18 @@
 }
 
 .cj-product-card .cj-price {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--gray);
 }
 
 .cj-product-card .sell-price {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--success, #10b981);
 }
 
 .cj-product-card .product-category {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--primary);
   background: rgba(37, 99, 235, 0.08);
   padding: 4px 10px;
@@ -169,8 +169,8 @@
   flex: 1;
   padding: 8px;
   border-radius: 6px;
-  font-size: 13px;
-  font-family: "Tajawal", sans-serif;
+  font-size: 14.5px;
+  font-family: var(--sans);
   font-weight: 600;
   cursor: pointer;
   border: none;
@@ -269,14 +269,14 @@
 }
 
 .cj-modal .info-item label {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--gray);
   display: block;
   margin-bottom: 4px;
 }
 
 .cj-modal .info-item span {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 600;
   color: var(--dark);
 }
@@ -287,7 +287,7 @@
 }
 
 .cj-variants-list h4 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   margin-bottom: 12px;
   color: var(--dark);
@@ -323,18 +323,18 @@
 }
 
 .variant-item .variant-name {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--dark);
 }
 
 .variant-item .variant-sku {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--gray);
 }
 
 .variant-item .variant-price {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--primary);
 }
@@ -348,7 +348,7 @@
 }
 
 .import-settings h4 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   margin-bottom: 12px;
   color: var(--dark);
@@ -368,7 +368,7 @@
 }
 
 .import-settings .form-group label {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--dark);
 }
@@ -378,8 +378,8 @@
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 14px;
-  font-family: "Tajawal", sans-serif;
+  font-size: 15.5px;
+  font-family: var(--sans);
 }
 
 .import-settings .btn-import-confirm {
@@ -389,9 +389,9 @@
   color: white;
   border: none;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 700;
-  font-family: "Tajawal", sans-serif;
+  font-family: var(--sans);
   cursor: pointer;
   margin-top: 12px;
   display: flex;
@@ -419,9 +419,9 @@
   background: white;
   border-radius: 6px;
   cursor: pointer;
-  font-family: "Tajawal", sans-serif;
+  font-family: var(--sans);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .cj-pagination button:disabled {
@@ -434,7 +434,7 @@
 }
 
 .cj-pagination .page-info {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--gray);
 }
 
@@ -457,7 +457,7 @@
 }
 
 .cj-empty-state p {
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 /* التحميل */
@@ -491,8 +491,8 @@
   color: white;
   padding: 12px 20px;
   border-radius: 8px;
-  font-size: 14px;
-  font-family: "Tajawal", sans-serif;
+  font-size: 15.5px;
+  font-family: var(--sans);
   z-index: 2000;
   animation: slideUp 0.3s ease;
 }

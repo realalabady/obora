@@ -84,12 +84,12 @@ const Orders: React.FC = () => {
   );
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("ar-SA").format(price);
+    return new Intl.NumberFormat("ar-SA-u-nu-latn").format(price);
   };
 
   const formatDate = (date: Date | string) => {
     const d = date instanceof Date ? date : new Date(date);
-    return d.toLocaleDateString("ar-SA", {
+    return d.toLocaleDateString("ar-SA-u-nu-latn", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -140,7 +140,7 @@ const Orders: React.FC = () => {
     });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `طلبات_${new Date().toLocaleDateString("ar-SA")}.csv`;
+    link.download = `طلبات_${new Date().toLocaleDateString("ar-SA-u-nu-latn")}.csv`;
     link.click();
   };
 

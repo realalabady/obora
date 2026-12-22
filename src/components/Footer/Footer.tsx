@@ -1,27 +1,15 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../../store/useStore";
+import { categoryPath, isInFooter } from "../../utils/storefront";
 import { whatsAppLink } from "../../utils/whatsapp";
 import "./Footer.css";
-
-// بلا أيقونات: الخدمات تُقال بالكلمة والرقم، لا بالرمز.
-const SERVICE =
-  "شحن ٤ أيام عمل داخل المنطقة الشرقية و٧ أيام لباقي المملكة، ومجاني فوق ٢٥٠ ر.س. استرجاع خلال ٧ أيام على الأجهزة المغلقة بتغليفها الأصلي.";
 
 // السجل التجاري — من businessInfo (الإعدادات)، وقيمه الافتراضية هي أرقام شهادة
 // وزارة التجارة في src/config/business.ts. مصدر واحد مع الفاتورة، فلا يختلف
 // التذييل عن المستند المطبوع.
-const DEVICE_LINKS = [
-  { to: "/products?search=جوال", label: "الجوالات" },
-  { to: "/products?search=لابتوب", label: "اللابتوبات" },
-  { to: "/products?search=سماعة", label: "الصوتيات" },
-  { to: "/products?search=ساعة", label: "الساعات الذكية" },
-  { to: "/products?search=شاحن", label: "الشواحن والملحقات" },
-  { to: "/products", label: "كل الأجهزة" },
-];
-
 const Footer: React.FC = () => {
-  const { storeInfo, businessInfo } = useStore();
+  const { storeInfo, businessInfo, categories } = useStore();
   const storeName = storeInfo.storeName || "TechMore";
   const crNumber = businessInfo.crNumber;
   const crUnified = businessInfo.crUnifiedNumber;
@@ -30,12 +18,6 @@ const Footer: React.FC = () => {
 
   return (
     <footer className="footer band">
-      <div className="footer-service">
-        <div className="container">
-          <p>{SERVICE}</p>
-        </div>
-      </div>
-
       <div className="footer-main">
         <div className="container">
           <div className="footer-grid">
@@ -63,11 +45,14 @@ const Footer: React.FC = () => {
             <div className="footer-section">
               <h4 className="footer-title meta">الأجهزة</h4>
               <ul className="footer-links">
-                {DEVICE_LINKS.map((l) => (
-                  <li key={l.label}>
-                    <Link to={l.to}>{l.label}</Link>
+                {categories.filter(isInFooter).map((c) => (
+                  <li key={c.id}>
+                    <Link to={categoryPath(c)}>{c.name}</Link>
                   </li>
                 ))}
+                <li>
+                  <Link to="/products">كل الأجهزة</Link>
+                </li>
               </ul>
             </div>
 
@@ -122,8 +107,8 @@ const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* كتلة السجل التجاري تظهر فقط بعد إدخال رقم السجل من الإعدادات */}
-      {crNumber && (
+      {/* كتلة السجل التجاري: تظهر ما دام أحد الرقمين مضبوطاً في الإعدادات */}
+      {(crNumber || crUnified) && (
         <div className="footer-cr">
           <div className="container footer-cr-inner">
             <div className="footer-cr-body">
@@ -135,10 +120,12 @@ const Footer: React.FC = () => {
                 height={48}
               />
               <dl className="footer-cr-nums">
-                <div>
-                  <dt>السجل التجاري</dt>
-                  <dd>{crNumber}</dd>
-                </div>
+                {crNumber && (
+                  <div>
+                    <dt>السجل التجاري</dt>
+                    <dd>{crNumber}</dd>
+                  </div>
+                )}
                 {crUnified && (
                   <div>
                     <dt>الرقم الوطني الموحد</dt>

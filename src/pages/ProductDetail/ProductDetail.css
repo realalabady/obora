@@ -8,7 +8,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 30px;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--gray);
   flex-wrap: wrap;
 }
@@ -24,7 +24,7 @@
 
 .breadcrumb span:last-child {
   color: var(--dark);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .breadcrumb svg {
@@ -89,7 +89,7 @@
   padding: 6px 14px;
   border-radius: 20px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15.5px;
   z-index: 2;
 }
 
@@ -102,7 +102,7 @@
   padding: 6px 14px;
   border-radius: 20px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14.5px;
   z-index: 2;
 }
 
@@ -154,7 +154,7 @@
   color: var(--primary);
   padding: 4px 14px;
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   width: fit-content;
 }
@@ -168,7 +168,7 @@
 
 .product-name-en {
   color: var(--gray);
-  font-size: 15px;
+  font-size: 16.5px;
   margin-top: -8px;
 }
 
@@ -181,7 +181,7 @@
 
 .rating-text {
   color: var(--gray);
-  font-size: 14px;
+  font-size: 15.5px;
   margin-right: 8px;
 }
 
@@ -203,6 +203,7 @@
   font-size: 20px;
   color: var(--gray);
   text-decoration: line-through;
+  font-weight: 700;
 }
 
 .save-badge {
@@ -210,7 +211,7 @@
   color: var(--accent-green);
   padding: 4px 12px;
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
 }
 
@@ -219,7 +220,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
 }
 
@@ -269,7 +270,7 @@
   margin-bottom: 10px;
   font-weight: 600;
   color: var(--dark);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .variant-label svg {
@@ -279,7 +280,7 @@
 }
 
 .variant-label .color-title {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 700;
   color: var(--primary);
 }
@@ -291,7 +292,7 @@
   background: white;
   padding: 3px 12px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 13.5px;
   border: 1px solid var(--primary);
 }
 
@@ -352,9 +353,9 @@
   background: white;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--dark);
-  font-weight: 500;
+  font-weight: 600;
   min-width: 44px;
   text-align: center;
 }
@@ -373,7 +374,7 @@
 /* Description Preview */
 .product-desc-preview {
   color: var(--dark);
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.8;
   border-top: 1px solid var(--border);
   padding-top: 16px;
@@ -435,13 +436,13 @@
   width: 50px;
   text-align: center;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .add-to-cart-main {
   flex: 1;
   padding: 14px 28px;
-  font-size: 16px;
+  font-size: 17px;
   border-radius: 10px;
 }
 
@@ -464,7 +465,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--gray);
-  font-size: 14px;
+  font-size: 15.5px;
   transition: all 0.2s;
 }
 
@@ -497,12 +498,12 @@
 
 .feature strong {
   display: block;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--dark);
 }
 
 .feature span {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--gray);
 }
 
@@ -523,7 +524,7 @@
 .product-tabs .tab-btn {
   flex: 1;
   padding: 16px 24px;
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 600;
   background: transparent;
   border: none;
@@ -557,12 +558,12 @@
 .tab-content {
   padding: 30px;
   color: var(--dark);
-  font-size: 15px;
+  font-size: 16.5px;
 }
 
 .tab-description p,
 .tab-description div {
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 2;
   color: var(--dark);
 }
@@ -583,7 +584,7 @@
 
 .specs-table td {
   padding: 14px 16px;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .spec-key {
@@ -608,7 +609,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: 17px;
   color: var(--dark);
   margin-bottom: 14px;
 }
@@ -627,7 +628,7 @@
 .shipping-info-block li {
   position: relative;
   padding-right: 20px;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--ink-soft);
   line-height: 1.6;
 }
@@ -663,7 +664,7 @@
   gap: 6px;
   color: var(--primary);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .related-products .products-grid {
@@ -707,7 +708,7 @@
 
   .breadcrumb {
     margin-bottom: 12px;
-    font-size: 12px;
+    font-size: 13.5px;
     gap: 4px;
   }
 
@@ -725,7 +726,7 @@
   }
 
   .product-name-en {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .product-price-section .current-price {
@@ -744,7 +745,7 @@
 
   .discount-badge,
   .featured-badge {
-    font-size: 11px;
+    font-size: 13px;
     padding: 4px 10px;
     top: 10px;
   }
@@ -768,7 +769,7 @@
   }
 
   .product-category-tag {
-    font-size: 11px;
+    font-size: 13px;
     padding: 3px 10px;
   }
 
@@ -782,11 +783,11 @@
   }
 
   .rating-text {
-    font-size: 12px;
+    font-size: 13.5px;
   }
 
   .stock-status {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .purchase-section {
@@ -808,7 +809,7 @@
   .add-to-cart-main {
     width: 100%;
     padding: 14px;
-    font-size: 15px;
+    font-size: 16.5px;
   }
 
   .action-buttons {
@@ -820,7 +821,7 @@
     flex: 1;
     justify-content: center;
     padding: 10px;
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .product-features {
@@ -838,11 +839,11 @@
   }
 
   .feature strong {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .feature span {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .product-tabs {
@@ -858,7 +859,7 @@
 
   .tab-btn {
     padding: 10px 14px;
-    font-size: 13px;
+    font-size: 14.5px;
     white-space: nowrap;
     border-radius: 0;
   }
@@ -891,12 +892,12 @@
   }
 
   .variant-label {
-    font-size: 14px;
+    font-size: 15.5px;
     margin-bottom: 10px;
   }
 
   .variant-label .color-title {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .variant-options-list {
@@ -909,7 +910,7 @@
 
   .variant-option-btn {
     padding: 8px 12px;
-    font-size: 12px;
+    font-size: 13.5px;
     min-width: 44px;
   }
 
@@ -933,7 +934,7 @@
   }
 
   .product-detail-page .product-title {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .main-image {
@@ -955,11 +956,11 @@
   }
 
   .old-price {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .save-badge {
-    font-size: 10px;
+    font-size: 12px;
     padding: 2px 6px;
   }
 
@@ -973,12 +974,12 @@
 
   .add-to-cart-main {
     padding: 12px;
-    font-size: 14px;
+    font-size: 15.5px;
   }
 
   .action-btn-detail {
     padding: 8px;
-    font-size: 12px;
+    font-size: 13.5px;
   }
 
   .product-features {
@@ -992,7 +993,7 @@
 
   .tab-btn {
     padding: 8px 12px;
-    font-size: 12px;
+    font-size: 13.5px;
   }
 
   .related-products .products-grid {
@@ -1001,16 +1002,16 @@
   }
 
   .section-header h2 {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .view-all {
-    font-size: 12px;
+    font-size: 13.5px;
   }
 
   .variant-option-btn {
     padding: 6px 10px;
-    font-size: 11px;
+    font-size: 13px;
     min-width: 40px;
   }
 

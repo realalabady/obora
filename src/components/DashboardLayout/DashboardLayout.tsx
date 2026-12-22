@@ -133,11 +133,19 @@ const DashboardLayout: React.FC = () => {
   };
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("ar-SA", {
+    return new Intl.NumberFormat("ar-SA-u-nu-latn", {
       style: "currency",
       currency: "SAR",
     }).format(price);
   };
+
+  // على الجوال واللوحي: القائمة مغلقة عند الفتح وبعد كل انتقال، وإلا غطّت الصفحة.
+  useEffect(() => {
+    if (window.innerWidth <= 992 && useStore.getState().sidebarOpen) {
+      toggleSidebar();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
 
   // إغلاق القائمة عند تغيير الصفحة على الجوال
   const handleNavClick = () => {

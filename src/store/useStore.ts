@@ -15,9 +15,9 @@ export interface StoreInfo {
 
 export const DEFAULT_STORE_INFO: StoreInfo = {
   storeName: "TechMore",
-  storeEmail: "",
-  storePhone: "",
-  storeAddress: "",
+  storeEmail: "izxea10@gmail.com",
+  storePhone: "+966 55 081 2933",
+  storeAddress: "المملكة العربية السعودية",
   currency: "SAR",
   language: "ar",
 };

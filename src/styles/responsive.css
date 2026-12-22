@@ -1,0 +1,290 @@
+/* ============================================================
+   TechMore — طبقة التجاوب
+   تُحمَّل بعد globals.css. تضبط ما تكسره الشاشات الصغيرة في المتجر
+   ولوحة التحكم: الجداول، الشبكات، النوافذ، النماذج، الرؤوس.
+   ============================================================ */
+
+/* لا شيء أعرض من الشاشة */
+img,
+video,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ---------- المتجر ---------- */
+@media (max-width: 768px) {
+  :root {
+    --gutter: 18px;
+    --section: 64px;
+  }
+
+  /* شبكة المنتجات: عمودان على الجوال بدل عمود واحد طويل */
+  .products-grid.grid,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  .btn-lg {
+    padding: 14px 20px;
+  }
+
+  /* حقول الإدخال 16px على الأقل: iOS يكبّر الصفحة عند التركيز إن صغرت */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* عرض القائمة: صورة أصغر بجانب النص */
+  .products-grid.list .product-image {
+    width: 120px;
+  }
+}
+
+@media (max-width: 340px) {
+  .products-grid.grid,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ---------- لوحة التحكم ---------- */
+@media (max-width: 992px) {
+  .dashboard-sidebar {
+    width: min(300px, 86vw);
+    right: calc(-1 * min(300px, 86vw));
+  }
+
+  /* القائمة المطوية لا تُطوى على الجوال: إما مغلقة أو مفتوحة كاملة */
+  .sidebar-collapsed .dashboard-sidebar {
+    width: min(300px, 86vw);
+  }
+
+  .dashboard-main {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dashboard-content {
+    padding: 20px 16px;
+    min-width: 0;
+  }
+
+  /* الجداول تمرّر أفقياً داخل بطاقتها بدل أن تدفع الصفحة */
+  .dashboard-content table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  .dashboard-content [class*="table-container"],
+  .dashboard-content [class*="table-wrapper"],
+  .dashboard-content [class*="table-card"] {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* رؤوس الصفحات والأدوات تلتف بدل أن تتزاحم */
+  .dashboard-content .page-header,
+  .dashboard-content .card-header,
+  .dashboard-content .section-header,
+  .dashboard-content .header-actions,
+  .dashboard-content .filters,
+  .dashboard-content .filter-buttons,
+  .dashboard-content .actions,
+  .dashboard-content .settings-actions,
+  .dashboard-content .legal-admin-actions,
+  .dashboard-content .legal-admin-head-actions,
+  .dashboard-content .chart-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dashboard-content .page-header > *,
+  .dashboard-content .header-actions > * {
+    min-width: 0;
+  }
+
+  /* بطاقات الإحصاء: عمودان */
+  .dashboard-content .stats-grid,
+  .dashboard-content .orders-stats,
+  .dashboard-content .summary-cards,
+  .dashboard-content .cj-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .dashboard-content .charts-row,
+  .dashboard-content .settings-layout,
+  .dashboard-content .legal-admin-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* النوافذ المنبثقة تملأ الشاشة تقريباً وتمرّر داخلها */
+  .modal,
+  .cj-modal,
+  .tracking-modal,
+  [class*="modal-content"] {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    margin: 12px;
+  }
+
+  .modal-overlay,
+  .cj-modal-overlay {
+    padding: 0 !important;
+    align-items: center;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .notification-dropdown,
+  .user-dropdown {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-header {
+    padding: 12px 14px !important;
+    gap: 10px;
+  }
+
+  .dashboard-header .header-right,
+  .dashboard-header .header-left {
+    gap: 10px;
+  }
+
+  .dashboard-content {
+    padding: 16px 12px;
+  }
+
+  .dashboard-content .form-row,
+  .dashboard-content .import-settings .form-row,
+  .dashboard-content .settings-card .form-row,
+  .dashboard-content .legal-admin-row,
+  .modal .form-row {
+    grid-template-columns: 1fr !important;
+    flex-direction: column;
+  }
+
+  .dashboard-content .stats-grid,
+  .dashboard-content .orders-stats,
+  .dashboard-content .summary-cards,
+  .dashboard-content .cj-stats-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-content .page-header .btn,
+  .modal-footer .btn {
+    flex: 1 1 auto;
+  }
+
+  /* تبويبات الإعدادات وغيرها تمرّر أفقياً */
+  .dashboard-content .settings-tabs,
+  .dashboard-content .legal-admin-tabs,
+  .dashboard-content [class*="tabs"] {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+}
+
+/* ---------- التذييل على الجوال ---------- */
+@media (max-width: 560px) {
+  /* عمودا روابط متجاوران، والتواصل بعرض كامل حتى لا ينكسر الرقم والبريد */
+  .footer-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .footer-grid > .footer-section:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .footer-contact a {
+    overflow-wrap: anywhere;
+  }
+
+  .footer-cr-inner {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .footer-bottom-content {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+}
+
+/* ---------- لوحة التحكم: تفاصيل ---------- */
+@media (max-width: 768px) {
+  /* تبويبات الإعدادات: شريط أفقي بأسماء ظاهرة، لا زر واحد بعرض الشاشة */
+  .settings-tabs {
+    padding: 8px !important;
+    gap: 6px !important;
+  }
+
+  .settings-tabs .tab-btn {
+    width: auto !important;
+    flex: 0 0 auto;
+    padding: 10px 14px !important;
+    white-space: nowrap;
+  }
+
+  .settings-tabs .tab-btn span {
+    display: inline !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* إحصاءات الطلبات وCJ: عمودان، فهي أرقام قصيرة */
+  .dashboard-content .orders-stats,
+  .dashboard-content .cj-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* اسم المنتج في جدول المنتجات يلتف بدل أن يُقصّ */
+  .dashboard-content table td:first-child,
+  .dashboard-content table td:nth-child(2) {
+    white-space: normal;
+    min-width: 180px;
+  }
+}
+
+/* القوائم المنسدلة في رأس اللوحة: مثبّتة داخل الشاشة على الجوال */
+@media (max-width: 640px) {
+  .dashboard-header .user-dropdown,
+  .dashboard-header .notification-dropdown {
+    position: fixed !important;
+    top: 64px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .dashboard-header .notification-dropdown::before,
+  .dashboard-header .user-dropdown::before {
+    display: none;
+  }
+}

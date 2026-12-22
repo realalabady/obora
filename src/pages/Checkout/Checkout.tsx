@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useStore } from "../../store/useStore";
 import {
@@ -10,8 +10,21 @@ import { createTamaraCheckout, authorizeTamaraOrder } from "../../services/tamar
 import { createTabbyCheckout, captureTabbyPayment } from "../../services/tabby";
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
-import PayPalCardForm from "../../components/PayPalCardForm/PayPalCardForm";
+import BankDetails from "../../components/BankDetails/BankDetails";
+import {
+  closeBankWithoutAccount,
+  normalizePaymentMethods,
+  ONLINE_PAYMENT_IDS,
+  EMPTY_BANK_ACCOUNT,
+  EMPTY_PICKUP_LOCATION,
+  pickupMapEmbedSrc,
+  pickupMapLink,
+  type BankAccount,
+  type PaymentMethod,
+  type PickupLocation,
+} from "../../config/payment";
 import { useToast } from "../../components/Toast/Toast";
+import { whatsAppLink } from "../../utils/whatsapp";
 import "./Checkout.css";
 
 interface ShippingSettings {
@@ -19,12 +32,6 @@ interface ShippingSettings {
   defaultShippingCost: number;
   enableFreeShipping: boolean;
   estimatedDays: string;
-}
-
-interface PaymentMethod {
-  id: string;
-  name: string;
-  enabled: boolean;
 }
 
 // إنشاء معرف طلب فريد باستخدام crypto.randomUUID
@@ -54,15 +61,20 @@ const Checkout: React.FC = () => {
     enableFreeShipping: true,
     estimatedDays: "3-5",
   });
-  const DEFAULT_PAYMENT_METHODS: PaymentMethod[] = [
-    { id: "cash", name: "الدفع عند الاستلام", enabled: true },
-    { id: "bank", name: "التحويل البنكي", enabled: true },
-    { id: "card", name: "بطاقة ائتمان", enabled: true },
-    { id: "tamara", name: "تمارا - قسّمها على 3", enabled: true },
-    { id: "tabby", name: "تابي - قسّمها على 4", enabled: true },
-  ];
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(
-    DEFAULT_PAYMENT_METHODS
+  // null = لم تُقرأ الإعدادات بعد. لا نفترض أي طريقة دفع قبل قراءتها، وإلا قُبل
+  // طلب بطريقة أوقفها المدير.
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[] | null>(
+    null,
+  );
+  const [settingsFailed, setSettingsFailed] = useState(false);
+  const [bankAccount, setBankAccount] =
+    useState<BankAccount>(EMPTY_BANK_ACCOUNT);
+  // توصيل للعنوان أو استلام من المتجر (مع الدفع أونلاين)
+  const [pickupLocation, setPickupLocation] = useState<PickupLocation>({
+    ...EMPTY_PICKUP_LOCATION,
+  });
+  const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">(
+    "delivery",
   );
 
   const [formData, setFormData] = useState({
@@ -74,33 +86,39 @@ const Checkout: React.FC = () => {
     building: "",
     nationalAddress: "",
     notes: "",
-    paymentMethod: "cash",
+    paymentMethod: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [cardProcessing, setCardProcessing] = useState(false);
-  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
 
   // جلب الإعدادات من Firestore
-  useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const settings = await getSettings();
-        if (settings) {
-          if (settings.shipping) {
-            setShippingSettings(settings.shipping);
-          }
-          // قراءة طرق الدفع المفعّلة من الإعدادات مع الرجوع للافتراضية
-          if (settings.payment?.methods && settings.payment.methods.length > 0) {
-            setPaymentMethods(settings.payment.methods);
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching settings:", error);
-      }
-    };
-    fetchSettings();
+  const loadSettings = useCallback(async (): Promise<PaymentMethod[]> => {
+    const settings = await getSettings();
+    if (settings?.shipping) setShippingSettings(settings.shipping);
+    if (settings?.payment?.pickup)
+      setPickupLocation({
+        ...EMPTY_PICKUP_LOCATION,
+        ...settings.payment.pickup,
+      });
+    const bank = { ...EMPTY_BANK_ACCOUNT, ...settings?.payment?.bank };
+    setBankAccount(bank);
+    const methods = closeBankWithoutAccount(
+      normalizePaymentMethods(settings?.payment?.methods),
+      bank,
+    );
+    setPaymentMethods(methods);
+    setSettingsFailed(false);
+    return methods;
   }, []);
+
+  const retrySettings = useCallback(() => {
+    loadSettings().catch((error) => {
+      console.error("Error fetching settings:", error);
+      setSettingsFailed(true);
+    });
+  }, [loadSettings]);
+
+  useEffect(retrySettings, [retrySettings]);
 
   // تعبئة بيانات المستخدم
   useEffect(() => {
@@ -274,15 +292,54 @@ const Checkout: React.FC = () => {
   }, [cart, navigate, orderPlaced]);
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("ar-SA", {
+    return new Intl.NumberFormat("ar-SA-u-nu-latn", {
       style: "currency",
       currency: "SAR",
     }).format(price);
   };
 
   const subtotal = getCartTotal();
-  const shipping =
-    shippingSettings.enableFreeShipping &&
+  const methods = paymentMethods ?? [];
+  const isEnabled = (id: string) =>
+    methods.some((m) => m.id === id && m.enabled);
+  const onlineMethods = methods.filter(
+    (m) => m.enabled && ONLINE_PAYMENT_IDS.includes(m.id),
+  );
+  // خيار الاستلام يظهر فقط إن فعّله المدير ووُجدت وسيلة دفع إلكترونية
+  const pickupAvailable = isEnabled("pickup") && onlineMethods.length > 0;
+  const isPickup = pickupAvailable && fulfillment === "pickup";
+  const visiblePaymentMethods = methods.filter(
+    (m) =>
+      m.enabled && m.id !== "pickup" && !(isPickup && m.id === "cash"),
+  );
+  // الطريقة المختارة تُشتق من المتاح فعلاً، فلا يبقى اختيار لطريقة موقوفة.
+  const selectedMethod = (
+    visiblePaymentMethods.find((m) => m.id === formData.paymentMethod) ??
+    visiblePaymentMethods[0]
+  )?.id;
+  // العائد من تمارا أو تابي دفع فعلاً: يُكمل طلبه ولو أُوقفت الطريقة بعدها.
+  const returningFromPayment = tamaraProcessing || tabbyProcessing;
+  const checkoutBlocked =
+    !returningFromPayment &&
+    (paymentMethods ? !selectedMethod : settingsFailed);
+  const supportLink = whatsAppLink(storeInfo.storePhone);
+
+  const pickupAddress =
+    pickupLocation.address.trim() ||
+    storeInfo.storeAddress ||
+    storeInfo.storeName ||
+    "TechMore";
+  const pickupEmbed = pickupMapEmbedSrc(pickupLocation);
+  const pickupLink = pickupMapLink(pickupLocation);
+
+  const deliveryAddressText = `${formData.city}، ${formData.district}، ${formData.street}${formData.building ? `، مبنى ${formData.building}` : ""}${formData.nationalAddress ? `، العنوان الوطني: ${formData.nationalAddress}` : ""}`;
+  const shippingAddressText = isPickup
+    ? `استلام من المتجر — ${pickupAddress}`
+    : deliveryAddressText;
+
+  const shipping = isPickup
+    ? 0
+    : shippingSettings.enableFreeShipping &&
     subtotal >= shippingSettings.freeShippingThreshold
       ? 0
       : shippingSettings.defaultShippingCost;
@@ -296,17 +353,30 @@ const Checkout: React.FC = () => {
     else if (!/^05\d{8}$/.test(formData.phone))
       newErrors.phone = "رقم جوال غير صحيح";
     if (!formData.city.trim()) newErrors.city = "المدينة مطلوبة";
-    if (!formData.district.trim()) newErrors.district = "الحي مطلوب";
-    if (!formData.street.trim()) newErrors.street = "الشارع مطلوب";
+    if (!isPickup) {
+      if (!formData.district.trim()) newErrors.district = "الحي مطلوب";
+      if (!formData.street.trim()) newErrors.street = "الشارع مطلوب";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleNextStep = () => {
-    if (step === 1 && validateStep1()) {
-      setStep(2);
-    }
+    if (step === 1 && selectedMethod && validateStep1()) setStep(2);
+  };
+
+  /**
+   * يعيد قراءة الإعدادات لحظة إرسال الطلب: قد يوقف المدير الطريقة وصفحة العميل
+   * مفتوحة. فشل القراءة يرمي خطأً، فلا يُنشأ الطلب.
+   */
+  const confirmMethodStillOpen = async (id: string): Promise<boolean> => {
+    const fresh = await loadSettings();
+    const on = (methodId: string) =>
+      fresh.some((m) => m.id === methodId && m.enabled);
+    if (on(id) && (!isPickup || (on("pickup") && id !== "cash"))) return true;
+    showToast("طريقة الدفع هذه لم تعد متاحة.", "error");
+    return false;
   };
 
   // معالجة الدفع بتمارا
@@ -319,6 +389,11 @@ const Checkout: React.FC = () => {
     setTamaraProcessing(true);
 
     try {
+      if (!(await confirmMethodStillOpen("tamara"))) {
+        setTamaraProcessing(false);
+        return;
+      }
+
       // التحقق من توفر المخزون
       const { products } = useStore.getState();
       const stockErrors: string[] = [];
@@ -356,11 +431,12 @@ const Checkout: React.FC = () => {
         total: total,
         subtotal: subtotal,
         shippingCost: shipping,
+        fulfillment: isPickup ? ("pickup" as const) : ("delivery" as const),
         status: "pending" as const,
         paymentMethod: "tamara",
         paymentStatus: "pending" as const,
         orderReference,
-        shippingAddress: `${formData.city}، ${formData.district}، ${formData.street}${formData.building ? `، مبنى ${formData.building}` : ""}${formData.nationalAddress ? `، العنوان الوطني: ${formData.nationalAddress}` : ""}`,
+        shippingAddress: shippingAddressText,
         address: {
           fullName: formData.fullName,
           phone: formData.phone,
@@ -419,7 +495,7 @@ const Checkout: React.FC = () => {
         shippingAddress: {
           first_name: firstName,
           last_name: lastName,
-          line1: `${formData.district}، ${formData.street}`,
+          line1: isPickup ? "استلام من المتجر" : `${formData.district}، ${formData.street}`,
           city: formData.city,
           phone: formData.phone.startsWith("+966")
             ? formData.phone
@@ -454,6 +530,11 @@ const Checkout: React.FC = () => {
     setTabbyProcessing(true);
 
     try {
+      if (!(await confirmMethodStillOpen("tabby"))) {
+        setTabbyProcessing(false);
+        return;
+      }
+
       // التحقق من توفر المخزون
       const { products } = useStore.getState();
       const stockErrors: string[] = [];
@@ -491,11 +572,12 @@ const Checkout: React.FC = () => {
         total: total,
         subtotal: subtotal,
         shippingCost: shipping,
+        fulfillment: isPickup ? ("pickup" as const) : ("delivery" as const),
         status: "pending" as const,
         paymentMethod: "tabby",
         paymentStatus: "pending" as const,
         orderReference,
-        shippingAddress: `${formData.city}، ${formData.district}، ${formData.street}${formData.building ? `، مبنى ${formData.building}` : ""}${formData.nationalAddress ? `، العنوان الوطني: ${formData.nationalAddress}` : ""}`,
+        shippingAddress: shippingAddressText,
         address: {
           fullName: formData.fullName,
           phone: formData.phone,
@@ -547,7 +629,7 @@ const Checkout: React.FC = () => {
         },
         shipping_address: {
           city: formData.city,
-          address: `${formData.district}، ${formData.street}`,
+          address: isPickup ? "استلام من المتجر" : `${formData.district}، ${formData.street}`,
           zip: formData.nationalAddress || "00000",
         },
         success_url: `${baseUrl}/checkout?status=AUTHORIZED&order_ref=${orderReference}&order_doc=${firestoreOrderId}`,
@@ -598,10 +680,13 @@ const Checkout: React.FC = () => {
       navigate("/login");
       return;
     }
+    if (!selectedMethod) return;
 
     setLoading(true);
 
     try {
+      if (!(await confirmMethodStillOpen(selectedMethod))) return;
+
       // التحقق من توفر المخزون قبل إرسال الطلب
       const { products } = useStore.getState();
       const stockErrors: string[] = [];
@@ -638,9 +723,10 @@ const Checkout: React.FC = () => {
         total: total,
         subtotal: subtotal,
         shippingCost: shipping,
+        fulfillment: isPickup ? ("pickup" as const) : ("delivery" as const),
         status: "pending" as const,
-        paymentMethod: formData.paymentMethod,
-        shippingAddress: `${formData.city}، ${formData.district}، ${formData.street}${formData.building ? `، مبنى ${formData.building}` : ""}${formData.nationalAddress ? `، العنوان الوطني: ${formData.nationalAddress}` : ""}`,
+        paymentMethod: selectedMethod,
+        shippingAddress: shippingAddressText,
 
         address: {
           fullName: formData.fullName,
@@ -670,108 +756,6 @@ const Checkout: React.FC = () => {
       setLoading(false);
     }
   };
-
-  // التعامل مع نجاح الدفع بالبطاقة
-  const handleCardPaymentSuccess = async (captureData: {
-    paypalOrderId: string;
-    captureId: string;
-    status: string;
-  }) => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      // التحقق من توفر المخزون
-      const { products } = useStore.getState();
-      const stockErrors: string[] = [];
-      for (const item of cart) {
-        const currentProduct = products.find((p) => p.id === item.product.id);
-        if (currentProduct && currentProduct.stock < item.quantity) {
-          stockErrors.push(
-            `${item.product.name}: متوفر ${currentProduct.stock} فقط (طلبت ${item.quantity})`,
-          );
-        }
-      }
-      if (stockErrors.length > 0) {
-        showToast(
-          "بعض المنتجات غير متوفرة بالكمية المطلوبة:\n" +
-            stockErrors.join("\n"),
-          "error"
-        );
-        setLoading(false);
-        return;
-      }
-
-      const orderData = {
-        userId: user.id,
-        customer: formData.fullName,
-        email: user.email,
-        phone: formData.phone,
-        items: cart.map((item) => ({
-          productId: item.product.id,
-          name: item.product.name,
-          quantity: item.quantity,
-          price: item.product.price,
-          image: item.product.images[0] || "",
-        })),
-        total: total,
-        subtotal: subtotal,
-        shippingCost: shipping,
-        status: "pending" as const,
-        paymentMethod: "card",
-        paymentStatus: "paid" as const,
-        paypalOrderId: captureData.paypalOrderId,
-        paypalCaptureId: captureData.captureId,
-        paidAt: new Date(),
-        shippingAddress: `${formData.city}، ${formData.district}، ${formData.street}${formData.building ? `، مبنى ${formData.building}` : ""}${formData.nationalAddress ? `، العنوان الوطني: ${formData.nationalAddress}` : ""}`,
-        address: {
-          fullName: formData.fullName,
-          phone: formData.phone,
-          city: formData.city,
-          district: formData.district,
-          street: formData.street,
-          building: formData.building,
-          nationalAddress: formData.nationalAddress,
-        },
-        notes: formData.notes,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      // المخزون يُخصم على الخادم داخل onOrderCreated (معاملة ذرية)
-      const newOrderId = await addOrder(orderData);
-
-      setOrderPlaced(true);
-      clearCart();
-      setStep(3);
-      navigate(`/order-confirmation/${newOrderId}`, { replace: true });
-    } catch (error) {
-      console.error("Error creating order after card payment:", error);
-      showToast(
-        "تم الدفع بنجاح ولكن حدث خطأ في حفظ الطلب. يرجى التواصل معنا.",
-        "error"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // التعامل مع خطأ الدفع بالبطاقة
-  const handleCardPaymentError = (error: string) => {
-    console.error("Card payment error:", error);
-    showToast(`خطأ في الدفع: ${error}`, "error");
-  };
-
-  // تهيئة معرف الطلب للدفع بالبطاقة
-  useEffect(() => {
-    if (step === 2 && formData.paymentMethod === "card" && !pendingOrderId) {
-      setPendingOrderId(generateOrderId());
-    }
-  }, [step, formData.paymentMethod, pendingOrderId]);
 
   // صفحة تسجيل الدخول إذا لم يكن هناك مستخدم
   if (!user) {
@@ -827,14 +811,85 @@ const Checkout: React.FC = () => {
 
           {step < 3 && (
             <div className="checkout-content">
+              {checkoutBlocked && (
+                <div className="checkout-form">
+                  <div className="form-card checkout-blocked" role="alert">
+                    <h2>
+                      {settingsFailed
+                        ? "تعذّر تحميل طرق الدفع"
+                        : "الدفع غير متاح حالياً"}
+                    </h2>
+                    <p>
+                      {settingsFailed
+                        ? "تحقّق من اتصالك ثم أعد المحاولة."
+                        : "المتجر لا يستقبل طلبات جديدة الآن. منتجاتك محفوظة في السلة."}
+                    </p>
+                    <div className="checkout-blocked-actions">
+                      {settingsFailed ? (
+                        <button
+                          className="btn btn-primary"
+                          onClick={retrySettings}
+                        >
+                          إعادة المحاولة
+                        </button>
+                      ) : (
+                        supportLink && (
+                          <a
+                            className="btn btn-primary"
+                            href={supportLink}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            راسلنا على واتساب
+                          </a>
+                        )
+                      )}
+                      <Link to="/cart" className="btn btn-outline">
+                        العودة للسلة
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* الخطوة 1: العنوان */}
-              {step === 1 && (
+              {!checkoutBlocked && step === 1 && (
                 <div className="checkout-form">
                   <div className="form-card">
                     <div className="card-header">
-                      <h2>عنوان التوصيل</h2>
+                      <h2>{isPickup ? "بيانات الاستلام" : "عنوان التوصيل"}</h2>
                     </div>
                     <div className="form-body">
+                      {pickupAvailable && (
+                        <div className="fulfillment-options">
+                          <label
+                            className={`fulfillment-option ${fulfillment === "delivery" ? "active" : ""}`}
+                          >
+                            <input
+                              type="radio"
+                              name="fulfillment"
+                              checked={fulfillment === "delivery"}
+                              onChange={() => setFulfillment("delivery")}
+                            />
+                            <strong>توصيل لعنواني</strong>
+                            <span>
+                              خلال {shippingSettings.estimatedDays} أيام عمل
+                            </span>
+                          </label>
+                          <label
+                            className={`fulfillment-option ${fulfillment === "pickup" ? "active" : ""}`}
+                          >
+                            <input
+                              type="radio"
+                              name="fulfillment"
+                              checked={fulfillment === "pickup"}
+                              onChange={() => setFulfillment("pickup")}
+                            />
+                            <strong>ادفع أونلاين واستلم من المتجر</strong>
+                            <span>بدون رسوم شحن</span>
+                          </label>
+                        </div>
+                      )}
                       <div className="form-row">
                         <div className="form-group">
                           <label>الاسم الكامل *</label>
@@ -891,6 +946,7 @@ const Checkout: React.FC = () => {
                             <span className="error-text">{errors.city}</span>
                           )}
                         </div>
+                        {!isPickup && (
                         <div className="form-group">
                           <label>الحي *</label>
                           <input
@@ -911,7 +967,10 @@ const Checkout: React.FC = () => {
                             </span>
                           )}
                         </div>
+                        )}
                       </div>
+                      {!isPickup && (
+                      <>
                       <div className="form-row">
                         <div className="form-group">
                           <label>الشارع *</label>
@@ -960,6 +1019,37 @@ const Checkout: React.FC = () => {
                           placeholder="مثال: RRRD2929"
                         />
                       </div>
+                      </>
+                      )}
+                      {isPickup && (
+                        <div className="pickup-note">
+                          <strong>الاستلام من المتجر</strong>
+                          <p>
+                            ادفع الآن إلكترونياً، وسنتواصل معك على رقم جوالك
+                            حين يجهز طلبك للاستلام.
+                          </p>
+                          <p>العنوان: {pickupAddress}</p>
+                          {pickupEmbed && (
+                            <iframe
+                              className="pickup-map"
+                              title="موقع المتجر على الخريطة"
+                              src={pickupEmbed}
+                              loading="lazy"
+                              referrerPolicy="no-referrer-when-downgrade"
+                            />
+                          )}
+                          {pickupLink && (
+                            <a
+                              className="pickup-map-link"
+                              href={pickupLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              افتح الموقع في خرائط Google
+                            </a>
+                          )}
+                        </div>
+                      )}
                       <div className="form-group">
                         <label>ملاحظات إضافية (اختياري)</label>
                         <textarea
@@ -981,6 +1071,7 @@ const Checkout: React.FC = () => {
                     <button
                       className="btn btn-primary"
                       onClick={handleNextStep}
+                      disabled={!selectedMethod}
                     >
                       التالي: طريقة الدفع
                     </button>
@@ -989,7 +1080,7 @@ const Checkout: React.FC = () => {
               )}
 
               {/* الخطوة 2: الدفع */}
-              {step === 2 && (
+              {!checkoutBlocked && step === 2 && (
                 <div className="checkout-form">
                   <div className="form-card">
                     <div className="card-header">
@@ -997,15 +1088,14 @@ const Checkout: React.FC = () => {
                     </div>
                     <div className="form-body">
                       <div className="payment-options">
-                        {paymentMethods
-                          .filter((m) => m.enabled)
+                        {visiblePaymentMethods
                           .map((method) => (
                             <label key={method.id} className="payment-option">
                               <input
                                 type="radio"
                                 name="paymentMethod"
                                 value={method.id}
-                                checked={formData.paymentMethod === method.id}
+                                checked={selectedMethod === method.id}
                                 onChange={(e) =>
                                   setFormData({
                                     ...formData,
@@ -1036,9 +1126,6 @@ const Checkout: React.FC = () => {
                                   {method.id === "bank" && (
                                     <span>تحويل إلى الحساب البنكي</span>
                                   )}
-                                  {method.id === "card" && (
-                                    <span>Visa, Mastercard, Mada</span>
-                                  )}
                                   {method.id === "tamara" && (
                                     <span>اشترِ الآن وادفع لاحقاً على 3 دفعات بدون فوائد</span>
                                   )}
@@ -1051,41 +1138,11 @@ const Checkout: React.FC = () => {
                           ))}
                       </div>
 
-                      {formData.paymentMethod === "bank" && (
-                        <div className="bank-details">
-                          <h4>بيانات الحساب البنكي</h4>
-                          <p>
-                            <strong>البنك:</strong> البنك الأهلي
-                          </p>
-                          <p>
-                            <strong>اسم الحساب:</strong> {storeInfo.storeName || "TechMore"}
-                          </p>
-                          <p>
-                            <strong>رقم الآيبان:</strong>{" "}
-                            SA0000000000000000000000
-                          </p>
-                          <p className="note">
-                            يرجى إرسال إيصال التحويل عبر الواتساب
-                          </p>
-                        </div>
+                      {selectedMethod === "bank" && (
+                        <BankDetails account={bankAccount} />
                       )}
 
-                      {formData.paymentMethod === "card" && pendingOrderId && (
-                        <PayPalCardForm
-                          amount={total}
-                          currency="SAR"
-                          orderId={pendingOrderId}
-                          items={cart.map((item) => ({
-                            productId: item.product.id,
-                            quantity: item.quantity,
-                          }))}
-                          onSuccess={handleCardPaymentSuccess}
-                          onError={handleCardPaymentError}
-                          onProcessing={setCardProcessing}
-                        />
-                      )}
-
-                      {formData.paymentMethod === "tamara" && (
+                      {selectedMethod === "tamara" && (
                         <div className="tamara-details">
                           <div className="tamara-info">
                             <img 
@@ -1130,7 +1187,7 @@ const Checkout: React.FC = () => {
                         </div>
                       )}
 
-                      {formData.paymentMethod === "tabby" && (
+                      {selectedMethod === "tabby" && (
                         <div className="tabby-details">
                           <div className="tabby-info">
                             <svg className="tabby-logo" viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg">
@@ -1185,15 +1242,15 @@ const Checkout: React.FC = () => {
                     <button
                       className="btn btn-outline"
                       onClick={() => setStep(1)}
-                      disabled={cardProcessing || tamaraProcessing || tabbyProcessing}
+                      disabled={tamaraProcessing || tabbyProcessing}
                     >
                       السابق
                     </button>
-                    {formData.paymentMethod !== "card" && formData.paymentMethod !== "tamara" && formData.paymentMethod !== "tabby" && (
+                    {selectedMethod !== "tamara" && selectedMethod !== "tabby" && (
                       <button
                         className="btn btn-primary"
                         onClick={handleSubmitOrder}
-                        disabled={loading}
+                        disabled={loading || !selectedMethod}
                       >
                         {loading ? (
                           <>
@@ -1239,7 +1296,7 @@ const Checkout: React.FC = () => {
                     <span>{formatPrice(subtotal)}</span>
                   </div>
                   <div className="summary-row">
-                    <span>الشحن</span>
+                    <span>{isPickup ? "الاستلام من المتجر" : "الشحن"}</span>
                     <span className={shipping === 0 ? "free" : ""}>
                       {shipping === 0 ? "مجاني" : formatPrice(shipping)}
                     </span>
@@ -1251,7 +1308,9 @@ const Checkout: React.FC = () => {
                 </div>
                 <div className="shipping-info">
                   <span>
-                    التوصيل خلال {shippingSettings.estimatedDays} أيام عمل
+                    {isPickup
+                      ? "استلم طلبك من المتجر بعد تأكيد الدفع"
+                      : `التوصيل خلال ${shippingSettings.estimatedDays} أيام عمل`}
                   </span>
                 </div>
               </div>

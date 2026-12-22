@@ -2,7 +2,11 @@ import React from "react";
 import { Link } from "react-router-dom";
 import type { Product } from "../../types";
 import { useStore } from "../../store/useStore";
+import CartControl from "./CartControl";
 import "./ProductCard.css";
+
+/** من هذا العدد فأقل تعرض البطاقة الكمية المتبقية. */
+const LOW_STOCK = 4;
 
 interface ProductCardProps {
   product: Product;
@@ -10,7 +14,7 @@ interface ProductCardProps {
 
 // بطاقة منتج: صورة كبيرة + مواصفة بخط أحادي. بلا أيقونات وبلا تقييمات مُختلقة.
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const { addToCart, toggleWishlist, isInWishlist, categories } = useStore();
+  const { toggleWishlist, isInWishlist, categories } = useStore();
   const wishlisted = isInWishlist(product.id);
 
   const categoryName =
@@ -21,13 +25,14 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     : 0;
 
   const formatPrice = (price: number) =>
-    new Intl.NumberFormat("ar-SA", {
+    new Intl.NumberFormat("ar-SA-u-nu-latn", {
       style: "currency",
       currency: "SAR",
       maximumFractionDigits: 0,
     }).format(price);
 
   const soldOut = product.stock === 0;
+  const lowStock = product.stock > 0 && product.stock <= LOW_STOCK;
 
   return (
     <article className="product-card">
@@ -81,14 +86,12 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           )}
         </div>
 
+        {lowStock && (
+          <p className="product-low">متبقي {product.stock} فقط</p>
+        )}
+
         <div className="product-foot">
-          <button
-            className="add-to-cart-btn"
-            onClick={() => addToCart(product)}
-            disabled={soldOut}
-          >
-            {soldOut ? "غير متوفر" : "أضف للسلة"}
-          </button>
+          <CartControl product={product} />
           <button
             className={`save-btn ${wishlisted ? "is-saved" : ""}`}
             aria-pressed={wishlisted}

@@ -36,8 +36,8 @@
 
 .product-tag {
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0;
   padding: 4px 8px;
   background: var(--bone);
   color: var(--ink);
@@ -59,13 +59,13 @@
 }
 
 .product-category {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 
 .product-title {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16.5px;
+  font-weight: 600;
   line-height: 1.5;
   color: var(--ink);
 }
@@ -87,15 +87,49 @@
 }
 
 .current-price {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16.5px;
+  font-weight: 700;
   color: var(--ink);
 }
 
 .old-price {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--mid);
   text-decoration: line-through;
+  font-weight: 700;
+}
+
+.product-low {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--sale);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.product-low::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  animation: low-stock-pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes low-stock-pulse {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-low::before {
+    animation: none;
+  }
 }
 
 .product-foot {
@@ -108,30 +142,88 @@
   border-top: 1px solid var(--line-soft);
 }
 
-.add-to-cart-btn {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  padding: 8px 0;
-  border-bottom: 1px solid var(--ink);
-  transition: color 180ms var(--ease), border-color 180ms var(--ease);
+/* زر الإضافة والعدّاد بنفس الارتفاع، فلا تقفز البطاقة عند التبديل بينهما */
+.cart-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
 }
 
-.add-to-cart-btn:hover:not(:disabled) {
-  color: var(--oud);
-  border-color: var(--oud);
+.cart-add,
+.cart-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: var(--radius);
+  white-space: nowrap;
 }
 
-.add-to-cart-btn:disabled {
-  color: var(--mid);
-  border-color: transparent;
+.cart-add {
+  padding: 0 16px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: background-color 180ms var(--ease);
+}
+
+.cart-add:hover:not(:disabled) {
+  background: var(--teal);
+}
+
+.cart-add:disabled {
+  background: var(--bone-deep);
+  color: var(--ink-soft);
   cursor: not-allowed;
+}
+
+.cart-stepper {
+  background: var(--teal);
+  color: #ffffff;
+}
+
+.cart-stepper button {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  transition: background-color 180ms var(--ease);
+}
+
+.cart-stepper button:hover:not(:disabled) {
+  background: var(--teal-deep);
+}
+
+.cart-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cart-stepper-qty {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 26px;
+  height: 40px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-stepper-qty > span {
+  display: block;
 }
 
 .save-btn {
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--mid);
   padding: 8px 0;

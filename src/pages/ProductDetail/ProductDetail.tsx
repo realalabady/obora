@@ -2,7 +2,9 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Minus, Plus } from "lucide-react";
 import { useStore } from "../../store/useStore";
+import { useCartToast } from "../../hooks/useCartToast";
 import ProductCard from "../../components/ProductCard/ProductCard";
+import CareContact from "../../components/CareContact/CareContact";
 import "./ProductDetail.css";
 
 // تحويل HTML إلى نص عادي
@@ -27,6 +29,7 @@ const ProductDetail: React.FC = () => {
   const { products, addToCart, toggleWishlist, isInWishlist, categories } =
     useStore();
   const [selectedImage, setSelectedImage] = useState(0);
+  const { notifyAdded } = useCartToast();
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<
     "description" | "specs" | "shipping"
@@ -92,7 +95,7 @@ const ProductDetail: React.FC = () => {
   };
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("ar-SA", {
+    return new Intl.NumberFormat("ar-SA-u-nu-latn", {
       style: "currency",
       currency: "SAR",
     }).format(price);
@@ -114,6 +117,7 @@ const ProductDetail: React.FC = () => {
       };
       
       addToCart(productWithVariants, quantity);
+      notifyAdded(product);
       setAddedToCart(true);
       setTimeout(() => setAddedToCart(false), 2000);
     }
@@ -351,11 +355,17 @@ const ProductDetail: React.FC = () => {
               </div>
               <div className="feature">
                 <div>
-                  <strong>إرجاع مجاني</strong>
-                  <span>خلال 14 يوم</span>
+                  <strong>إرجاع سهل</strong>
+                  <span>خلال 7 أيام للأجهزة المغلقة</span>
                 </div>
               </div>
             </div>
+
+            <CareContact
+              className="pd-care"
+              title="عندك سؤال عن الجهاز؟"
+              note="فريقنا يساعدك تختار قبل الشراء."
+            />
           </div>
         </div>
 

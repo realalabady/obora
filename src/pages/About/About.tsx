@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../../store/useStore";
 import { useReveal } from "../../hooks/useReveal";
+import { media } from "../../config/media";
 import "./About.css";
 
 // كيف نختار الأجهزة — معايير لا شعارات. بلا أيقونات (BRAND.md §5).
@@ -47,8 +48,8 @@ const About: React.FC = () => {
           <figure className="about-figure reveal">
             <div className="photo-frame about-photo">
               <img
-                src="/images/about-workbench.svg"
-                alt="جهاز لوحي وجوال وشاحن على طاولة الفحص"
+                src={media.aboutHero}
+                alt="سماعات رأس وساعة وجوال على سطح داكن"
                 className="photo"
                 width="1200"
                 height="800"
@@ -78,12 +79,12 @@ const About: React.FC = () => {
       <section className="about-band">
         <div className="photo-frame about-band-photo">
           <img
-            src="/images/about-lineup.svg"
-            alt="جوال ولابتوب وساعة ذكية وسماعات لاسلكية"
+            src={media.aboutBand}
+            alt="لابتوب بإضاءة لوحة المفاتيح في الظلام"
             className="photo"
             loading="lazy"
             width="2400"
-            height="900"
+            height="1030"
           />
         </div>
       </section>

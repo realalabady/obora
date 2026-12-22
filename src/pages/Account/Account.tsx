@@ -98,14 +98,14 @@ const Account: React.FC<AccountProps> = ({ initialTab }) => {
   }, [user, activeTab]);
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("ar-SA", {
+    return new Intl.NumberFormat("ar-SA-u-nu-latn", {
       style: "currency",
       currency: "SAR",
     }).format(price);
   };
 
   const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString("ar-SA", {
+    return new Date(date).toLocaleDateString("ar-SA-u-nu-latn", {
       year: "numeric",
       month: "long",
       day: "numeric",

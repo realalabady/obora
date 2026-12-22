@@ -27,13 +27,17 @@
 .bar-nav {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: clamp(14px, 1.9vw, 26px);
   margin-inline-end: auto;
+  /* عدد التصنيفات يقرره الأدمن: الزائد يُمرَّر أفقياً ولا يدفع السلة خارج الشاشة */
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .bar-link {
   position: relative;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--ink-soft);
   padding: 6px 0;
   white-space: nowrap;
@@ -62,42 +66,61 @@
 }
 
 .bar-actions {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
+}
+
+/* أيقونات الرأس: مساحة لمس ٤٤ بكسل، والاسم في aria-label و title */
+.bar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease),
+    transform 120ms var(--ease);
+}
+
+.bar-icon:hover {
+  background: var(--sand);
+  color: var(--teal);
+}
+
+.bar-icon:active {
+  transform: scale(0.92);
 }
 
 .bar-cart {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--ivory);
-  background: var(--cocoa);
-  padding: 9px 18px;
-  border-radius: 999px;
-  transition: background 200ms var(--ease);
-  white-space: nowrap;
-}
-
-.bar-cart:hover {
-  background: var(--espresso);
+  position: relative;
 }
 
 .bar-count {
-  font-family: var(--mono);
-  font-size: 11px;
+  position: absolute;
+  top: -1px;
+  inset-inline-end: -4px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border: 2px solid #fffdf9;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
-  color: var(--camel);
 }
 
 .bar-burger {
   display: none;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink);
 }
 
 /* ---------- طبقة البحث ---------- */
@@ -154,8 +177,8 @@
 
 .search-close {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -179,7 +202,7 @@
 
 .drawer-link {
   padding: 14px 0;
-  font-size: 15px;
+  font-size: 16.5px;
   color: var(--ink);
   border-bottom: 1px solid var(--line-soft);
 }
@@ -196,7 +219,7 @@
   }
 
   .bar-burger {
-    display: block;
+    display: inline-flex;
   }
 
   .search-layer {
@@ -210,15 +233,6 @@
   }
 
   .bar-actions {
-    gap: 14px;
-  }
-
-  .bar-actions .bar-link:first-child {
-    display: none;
-  }
-
-  .bar-cart {
-    padding: 8px 14px;
-    font-size: 13px;
+    gap: 4px;
   }
 }

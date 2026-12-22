@@ -1,17 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useStore } from "../../store/useStore";
+import { categoryPath, isInHeader } from "../../utils/storefront";
 import "./Header.css";
-
-const NAV = [
-  { to: "/products", label: "الأجهزة" },
-  { to: "/products?search=جوال", label: "الجوالات" },
-  { to: "/products?search=لابتوب", label: "اللابتوبات" },
-  { to: "/products?search=سماعة", label: "الصوتيات" },
-  { to: "/products?featured=true", label: "المختارة" },
-  { to: "/about", label: "عن TechMore" },
-];
 
 /**
  * شريط واحد فقط. كان ثلاثة (إعلان علوي + صف بحث + صف تنقل) وهو ثقل
@@ -21,7 +14,8 @@ const NAV = [
 const Header: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { cart, user, searchQuery, setSearchQuery, storeInfo } = useStore();
+  const { cart, user, searchQuery, setSearchQuery, storeInfo, categories } =
+    useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const reduce = useReducedMotion();
@@ -29,6 +23,18 @@ const Header: React.FC = () => {
 
   const cartCount = cart.reduce((n, item) => n + item.quantity, 0);
   const storeName = storeInfo.storeName || "TechMore";
+  const accountLabel = user ? "حسابي" : "تسجيل الدخول";
+  const menuLabel = menuOpen ? "إغلاق القائمة" : "القائمة";
+
+  // التصنيفات من قاعدة البيانات: الأدمن يختار ما يظهر هنا من لوحة التحكم.
+  const nav = [
+    { to: "/products", label: "الأجهزة" },
+    ...categories
+      .filter(isInHeader)
+      .map((c) => ({ to: categoryPath(c), label: c.name })),
+    { to: "/products?featured=true", label: "المختارة" },
+    { to: "/about", label: "عن TechMore" },
+  ];
 
   useEffect(() => {
     setMenuOpen(false);
@@ -60,30 +66,62 @@ const Header: React.FC = () => {
         </Link>
 
         <nav className="bar-nav" aria-label="الأقسام">
-          {NAV.map((item) => (
-            <Link key={item.label} to={item.to} className="bar-link">
+          {nav.map((item) => (
+            <Link key={item.to} to={item.to} className="bar-link">
               {item.label}
             </Link>
           ))}
         </nav>
 
         <div className="bar-actions">
-          <button className="bar-link" onClick={() => setSearchOpen(true)}>
-            بحث
+          <button
+            className="bar-icon"
+            onClick={() => setSearchOpen(true)}
+            aria-label="بحث"
+            title="بحث"
+          >
+            <Search size={21} aria-hidden="true" />
           </button>
-          <Link to={user ? "/account" : "/login"} className="bar-link">
-            {user ? "حسابي" : "دخول"}
+          <Link
+            to={user ? "/account" : "/login"}
+            className="bar-icon"
+            aria-label={accountLabel}
+            title={accountLabel}
+          >
+            <User size={21} aria-hidden="true" />
           </Link>
-          <Link to="/cart" className="bar-cart">
-            السلة
-            {cartCount > 0 && <span className="bar-count">{cartCount}</span>}
+          <Link
+            to="/cart"
+            className="bar-icon bar-cart"
+            aria-label={cartCount > 0 ? `السلة، ${cartCount} قطعة` : "السلة"}
+            title="السلة"
+          >
+            <ShoppingBag size={21} aria-hidden="true" />
+            {cartCount > 0 && (
+              // المفتاح يتغير مع العدد، فينبض الرقم عند كل إضافة أو إزالة.
+              <motion.span
+                key={cartCount}
+                className="bar-count"
+                initial={reduce ? false : { scale: 1.7 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 420, damping: 16 }}
+              >
+                {cartCount}
+              </motion.span>
+            )}
           </Link>
           <button
-            className="bar-burger"
+            className="bar-icon bar-burger"
             onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
+            aria-label={menuLabel}
+            title={menuLabel}
           >
-            {menuOpen ? "إغلاق" : "القائمة"}
+            {menuOpen ? (
+              <X size={22} aria-hidden="true" />
+            ) : (
+              <Menu size={22} aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -148,8 +186,8 @@ const Header: React.FC = () => {
             transition={{ duration: reduce ? 0.1 : 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="container drawer-inner">
-              {NAV.map((item) => (
-                <Link key={item.label} to={item.to} className="drawer-link">
+              {nav.map((item) => (
+                <Link key={item.to} to={item.to} className="drawer-link">
                   {item.label}
                 </Link>
               ))}

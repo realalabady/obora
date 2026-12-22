@@ -20,7 +20,7 @@
   color: white;
   padding: 5px 15px;
   border-radius: 20px;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 /* Empty Cart */
@@ -87,7 +87,7 @@
 .item-name {
   display: block;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
   color: var(--dark);
   margin-bottom: 5px;
   transition: color 0.3s ease;
@@ -98,7 +98,7 @@
 }
 
 .item-category {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--gray);
 }
 
@@ -110,12 +110,12 @@
 }
 
 .variant-tag {
-  font-size: 12px;
+  font-size: 13.5px;
   background: var(--primary-light);
   color: var(--primary);
   padding: 3px 10px;
   border-radius: 20px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .item-price-mobile {
@@ -252,7 +252,7 @@
   display: flex;
   justify-content: space-between;
   margin-bottom: 15px;
-  font-size: 15px;
+  font-size: 16.5px;
 }
 
 .summary-row .free {
@@ -265,7 +265,7 @@
   color: #92400e;
   padding: 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14.5px;
   text-align: center;
   margin-bottom: 15px;
 }
@@ -291,7 +291,7 @@
 }
 
 .payment-methods span {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--gray);
 }
 
@@ -343,7 +343,7 @@
   }
 
   .item-name {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 
   .item-price-mobile {
@@ -378,11 +378,11 @@
   }
 
   .summary-row {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 
   .summary-row.total {
-    font-size: 16px;
+    font-size: 17px;
   }
 }
 
@@ -397,10 +397,10 @@
   }
 
   .item-name {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .item-category {
-    font-size: 12px;
+    font-size: 13.5px;
   }
 }

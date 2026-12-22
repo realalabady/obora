@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from "react";
 import {
+  normalizePaymentMethods,
+  EMPTY_BANK_ACCOUNT,
+  EMPTY_PICKUP_LOCATION,
+  formatIban,
+  isBankAccountReady,
+  isValidSaudiIban,
+  normalizeIban,
+  pickupMapEmbedSrc,
+  type BankAccount,
+  type PickupLocation,
+} from "../../config/payment";
+import {
   Store,
   Bell,
   CreditCard,
@@ -12,7 +24,7 @@ import {
   FileText,
   Upload,
 } from "lucide-react";
-import { useStore } from "../../store/useStore";
+import { useStore, DEFAULT_STORE_INFO } from "../../store/useStore";
 import {
   getSettings,
   updateSettings,
@@ -41,14 +53,7 @@ const Settings: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("store");
 
-  const [storeSettings, setStoreSettings] = useState({
-    storeName: "TechMore",
-    storeEmail: "",
-    storePhone: "",
-    storeAddress: "المملكة العربية السعودية",
-    currency: "SAR",
-    language: "ar",
-  });
+  const [storeSettings, setStoreSettings] = useState({ ...DEFAULT_STORE_INFO });
 
   // الهوية النظامية — تُطبع على كل فاتورة، فالقيم الافتراضية هي أرقام الشهادة
   // الحقيقية حتى لا يصدر مستند ناقص قبل أول حفظ.
@@ -72,13 +77,14 @@ const Settings: React.FC = () => {
     lowStockThreshold: 5,
   });
 
-  const [paymentMethods, setPaymentMethods] = useState([
-    { id: "cash", name: "الدفع عند الاستلام", enabled: true },
-    { id: "bank", name: "التحويل البنكي", enabled: true },
-    { id: "card", name: "بطاقة ائتمان (PayPal)", enabled: true },
-    { id: "tamara", name: "تمارا - قسّمها على 3", enabled: true },
-    { id: "tabby", name: "تابي - قسّمها على 4", enabled: true },
-  ]);
+  const [paymentMethods, setPaymentMethods] = useState(() =>
+    normalizePaymentMethods(),
+  );
+  const [pickupLocation, setPickupLocation] = useState<PickupLocation>({
+    ...EMPTY_PICKUP_LOCATION,
+  });
+  const [bankAccount, setBankAccount] =
+    useState<BankAccount>(EMPTY_BANK_ACCOUNT);
 
   const [tamaraSettings, setTamaraSettings] = useState({
     apiToken: "",
@@ -117,16 +123,34 @@ const Settings: React.FC = () => {
       try {
         const settings = await getSettings();
         if (settings) {
-          if (settings.store) setStoreSettings(settings.store);
+          if (settings.store)
+            setStoreSettings((prev) => ({
+              ...prev,
+              ...Object.fromEntries(
+                Object.entries(settings.store!).filter(([, v]) => v !== ""),
+              ),
+            }));
           if (settings.shipping) setShippingSettings(settings.shipping);
           if (settings.notifications)
             setNotificationSettings(settings.notifications);
-          if (settings.payment?.methods)
-            setPaymentMethods(settings.payment.methods);
+          setPaymentMethods(normalizePaymentMethods(settings.payment?.methods));
+          if (settings.payment?.pickup)
+            setPickupLocation({
+              ...EMPTY_PICKUP_LOCATION,
+              ...settings.payment.pickup,
+            });
+          if (settings.payment?.bank)
+            setBankAccount({
+              ...EMPTY_BANK_ACCOUNT,
+              ...settings.payment.bank,
+              iban: formatIban(settings.payment.bank.iban),
+            });
           if (settings.business)
             setBusinessSettings({
               ...DEFAULT_BUSINESS_INFO,
-              ...settings.business,
+              ...Object.fromEntries(
+                Object.entries(settings.business).filter(([, v]) => v !== ""),
+              ),
             });
         }
         // Email SMTP settings live in a separate admin-only doc.
@@ -150,13 +174,36 @@ const Settings: React.FC = () => {
       return;
     }
 
+    // آيبان خاطئ يعني تحويلاً ضائعاً، فلا يُحفظ والتحويل البنكي مفعّل.
+    const iban = normalizeIban(bankAccount.iban);
+    const bankEnabled = paymentMethods.some(
+      (m) => m.id === "bank" && m.enabled,
+    );
+    if (bankEnabled && iban && !isValidSaudiIban(iban)) {
+      alert(
+        "رقم الآيبان غير صحيح: يجب أن يبدأ بـ SA ويتكوّن من 24 خانة. انسخه من تطبيق البنك.",
+      );
+      return;
+    }
+
     setLoading(true);
     try {
       const settingsData: StoreSettings = {
         store: storeSettings,
         shipping: shippingSettings,
         notifications: notificationSettings,
-        payment: { methods: paymentMethods },
+        payment: {
+          methods: paymentMethods,
+          pickup: {
+            mapUrl: pickupLocation.mapUrl.trim(),
+            address: pickupLocation.address.trim(),
+          },
+          bank: {
+            bankName: bankAccount.bankName.trim(),
+            accountName: bankAccount.accountName.trim(),
+            iban,
+          },
+        },
         business: { ...businessSettings, vatNumber: vat },
       };
       await updateSettings(settingsData);
@@ -315,7 +362,7 @@ const Settings: React.FC = () => {
   };
 
   const lastLogin = auth.currentUser?.metadata?.lastSignInTime
-    ? new Date(auth.currentUser.metadata.lastSignInTime).toLocaleString("ar-SA")
+    ? new Date(auth.currentUser.metadata.lastSignInTime).toLocaleString("ar-SA-u-nu-latn")
     : "غير متوفر";
 
   const tabs = [
@@ -907,15 +954,16 @@ const Settings: React.FC = () => {
                 </p>
                 <div className="payment-methods">
                   {paymentMethods.map((method) => (
-                    <div key={method.id} className="payment-method">
+                    <React.Fragment key={method.id}>
+                    <div className="payment-method">
                       <div className="method-info">
                         <span className="method-name">{method.name}</span>
                         <span className="method-desc">
                           {method.id === "cash" &&
                             "يدفع العميل عند استلام الطلب"}
                           {method.id === "bank" && "تحويل مباشر للحساب البنكي"}
-                          {method.id === "card" && "Visa, Mastercard, Mada"}
                           {method.id === "tamara" && "اشترِ الآن وادفع لاحقاً"}
+                          {method.id === "tabby" && "قسّمها على 4 دفعات بدون فوائد"}
                         </span>
                       </div>
                       <label className="toggle">
@@ -923,11 +971,139 @@ const Settings: React.FC = () => {
                           type="checkbox"
                           checked={method.enabled}
                           onChange={() => togglePaymentMethod(method.id)}
-                          disabled={method.id === "card"}
                         />
                         <span className="toggle-slider"></span>
                       </label>
                     </div>
+                    {method.id === "bank" && method.enabled && (
+                      <div className="method-details">
+                        <h4>الحساب البنكي</h4>
+                        <div className="form-group">
+                          <label htmlFor="bank-name">اسم البنك</label>
+                          <input
+                            id="bank-name"
+                            type="text"
+                            value={bankAccount.bankName}
+                            onChange={(e) =>
+                              setBankAccount((p) => ({
+                                ...p,
+                                bankName: e.target.value,
+                              }))
+                            }
+                            placeholder="مثال: مصرف الراجحي"
+                          />
+                        </div>
+                        <div className="form-group">
+                          <label htmlFor="bank-account-name">
+                            اسم صاحب الحساب
+                          </label>
+                          <input
+                            id="bank-account-name"
+                            type="text"
+                            value={bankAccount.accountName}
+                            onChange={(e) =>
+                              setBankAccount((p) => ({
+                                ...p,
+                                accountName: e.target.value,
+                              }))
+                            }
+                            placeholder="كما هو مسجّل في البنك"
+                          />
+                        </div>
+                        <div className="form-group">
+                          <label htmlFor="bank-iban">رقم الآيبان</label>
+                          <input
+                            id="bank-iban"
+                            type="text"
+                            dir="ltr"
+                            autoComplete="off"
+                            value={bankAccount.iban}
+                            onChange={(e) =>
+                              setBankAccount((p) => ({
+                                ...p,
+                                iban: e.target.value,
+                              }))
+                            }
+                            onBlur={() =>
+                              setBankAccount((p) => ({
+                                ...p,
+                                iban: formatIban(p.iban),
+                              }))
+                            }
+                            placeholder="SA.. .... .... .... .... ...."
+                          />
+                          {bankAccount.iban.trim() &&
+                            !isValidSaudiIban(bankAccount.iban) && (
+                              <span className="field-error">
+                                الرقم غير صحيح أو غير مكتمل: يبدأ بـ SA ويتكوّن
+                                من 24 خانة.
+                              </span>
+                            )}
+                        </div>
+                        <span className="field-hint">
+                          {isBankAccountReady(bankAccount)
+                            ? "تظهر هذه البيانات للعميل عند اختيار التحويل البنكي وبعد تأكيد الطلب."
+                            : "لن يظهر التحويل البنكي للعملاء حتى تكتمل الحقول الثلاثة وتُحفظ."}
+                        </span>
+                      </div>
+                    )}
+                    {method.id === "pickup" && method.enabled && (
+                      <div className="method-details">
+                        <h4>موقع المتجر للاستلام</h4>
+                        <div className="form-group">
+                          <label>رابط الموقع في خرائط Google</label>
+                          <input
+                            type="text"
+                            dir="ltr"
+                            value={pickupLocation.mapUrl}
+                            onChange={(e) =>
+                              setPickupLocation((p) => ({
+                                ...p,
+                                mapUrl: e.target.value,
+                              }))
+                            }
+                            placeholder="https://maps.app.goo.gl/... أو 24.7136, 46.6753"
+                          />
+                          <span className="field-hint">
+                            افتح موقع متجرك في خرائط Google ← مشاركة ← انسخ
+                            الرابط. يمكنك أيضاً لصق كود التضمين (Embed) أو
+                            الإحداثيات.
+                          </span>
+                        </div>
+                        <div className="form-group">
+                          <label>عنوان المتجر</label>
+                          <input
+                            type="text"
+                            value={pickupLocation.address}
+                            onChange={(e) =>
+                              setPickupLocation((p) => ({
+                                ...p,
+                                address: e.target.value,
+                              }))
+                            }
+                            placeholder="مثال: الرياض، حي العليا، شارع التحلية"
+                          />
+                        </div>
+                        {pickupMapEmbedSrc(pickupLocation) ? (
+                          <iframe
+                            className="pickup-map-preview"
+                            title="معاينة موقع المتجر"
+                            src={pickupMapEmbedSrc(pickupLocation) || undefined}
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                          />
+                        ) : (
+                          pickupLocation.mapUrl.trim() && (
+                            <span className="field-hint">
+                              الرابط المختصر لا يُعرض كخريطة. أضف العنوان أو
+                              الإحداثيات لتظهر الخريطة، وسيبقى الرابط زراً
+                              للعميل.
+                            </span>
+                          )
+                        )}
+                      </div>
+                    )}
+                    </React.Fragment>
                   ))}
                 </div>
 

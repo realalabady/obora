@@ -18,8 +18,8 @@
   gap: 8px;
   color: rgba(255, 255, 255, 0.85);
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15.5px;
+  font-weight: 600;
   margin-bottom: 16px;
   padding: 8px 16px;
   border-radius: 8px;
@@ -58,7 +58,7 @@
 }
 
 .login-logo .logo-sub {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--gray);
 }
 
@@ -77,7 +77,7 @@
   padding: 15px;
   border-radius: 10px;
   margin-bottom: 20px;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .alert-error {
@@ -142,7 +142,7 @@
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--gray);
 }
 
@@ -153,9 +153,9 @@
 }
 
 .forgot-link {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--primary);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .forgot-link:hover {
@@ -180,7 +180,7 @@
 .login-divider span {
   padding: 0 15px;
   color: var(--gray);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 /* Social Login */
@@ -200,7 +200,7 @@
   border-radius: 10px;
   background: white;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15.5px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -224,7 +224,7 @@
 
 .login-footer p {
   color: var(--gray);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .login-footer a {
@@ -243,7 +243,7 @@
   background: #f0fdf4;
   border-radius: 10px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14.5px;
   color: #166534;
 }
 

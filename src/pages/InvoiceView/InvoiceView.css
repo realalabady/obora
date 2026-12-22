@@ -20,8 +20,8 @@
 
 .invoice-toolbar-back {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -38,7 +38,7 @@
 .invoice-toolbar-hint {
   max-width: 820px;
   margin: 0 auto 16px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--ink-faint);
 }
 
@@ -65,7 +65,7 @@
 
 .invoice-view-state p {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .invoice-view-actions {

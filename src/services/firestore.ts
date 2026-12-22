@@ -1,17 +1,21 @@
 import {
   getDocs,
+  getDocsFromServer,
   getDoc,
   setDoc,
   addDoc,
   updateDoc,
   deleteDoc,
+  deleteField,
   query,
   orderBy,
   where,
   onSnapshot,
   Timestamp,
   increment,
+  writeBatch,
 } from "firebase/firestore";
+import { db } from "../config/firebase";
 import { storeCol, storeDoc, STORE_ID } from "../config/store";
 import type { Product, Category } from "../types";
 import { useStore } from "../store/useStore";
@@ -59,13 +63,17 @@ export const addProduct = async (
   return docRef.id;
 };
 
+/** حقل قيمته undefined يُحذف من المستند (Firestore يرفض undefined كقيمة). */
 export const updateProduct = async (
   id: string,
   product: Partial<Product>,
 ): Promise<void> => {
   const docRef = storeDoc("products", id);
+  const fields = Object.fromEntries(
+    Object.entries(product).map(([k, v]) => [k, v === undefined ? deleteField() : v]),
+  );
   await updateDoc(docRef, {
-    ...product,
+    ...fields,
     updatedAt: Timestamp.now(),
   });
 };
@@ -131,6 +139,24 @@ export const addCategory = async (
   return docRef.id;
 };
 
+/**
+ * يكتب التصنيفات الأساسية دفعة واحدة بمعرّفات ثابتة. يقرأ من الخادم أولاً ولا
+ * يكتب شيئاً إن وُجد أي تصنيف، فلا تمحو ضغطة متأخرة تعديلات الأدمن.
+ */
+export const seedCategories = async (defaults: Category[]): Promise<void> => {
+  const existing = await getDocsFromServer(categoriesCollection);
+  if (!existing.empty) return;
+  const batch = writeBatch(db);
+  defaults.forEach(({ id, ...category }) => {
+    batch.set(storeDoc("categories", id), {
+      ...category,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+    });
+  });
+  await batch.commit();
+};
+
 export const updateCategory = async (
   id: string,
   category: Partial<Category>,
@@ -188,6 +214,7 @@ export interface FirestoreOrder {
   status: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
   paymentMethod: string;
   paymentStatus?: "pending" | "paid";
+  fulfillment?: "delivery" | "pickup";
   paypalOrderId?: string;
   paypalCaptureId?: string;
   paidAt?: Date;
@@ -500,6 +527,10 @@ export interface StoreSettings {
   };
   payment?: {
     methods: { id: string; name: string; enabled: boolean }[];
+    /** موقع الاستلام من المتجر (رابط الخريطة والعنوان) */
+    pickup?: { mapUrl: string; address: string };
+    /** حساب التحويل البنكي المعروض للعملاء */
+    bank?: { bankName: string; accountName: string; iban: string };
   };
   // الهوية النظامية والفاتورة. الاسم "business" لا "legal": مستند
   // settings/legal مأخوذ أصلاً لنصوص الصفحات النظامية (الشحن، الاسترجاع...).

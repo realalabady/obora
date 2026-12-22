@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Plus,
   Edit,
@@ -14,6 +14,7 @@ import {
   Gamepad2,
   Headphones,
   Watch,
+  Plug,
   Package,
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
@@ -26,6 +27,7 @@ const iconMap: Record<string, React.ElementType> = {
   Gamepad2,
   Headphones,
   Watch,
+  Plug,
   Package,
 };
 import {
@@ -33,23 +35,45 @@ import {
   addCategoryToFirestore,
   updateCategoryInFirestore,
   deleteCategoryFromFirestore,
+  seedCategories,
 } from "../../services/firestore";
+import { uploadImage } from "../../services/storage";
+import { DEFAULT_CATEGORIES } from "../../data/defaultCategories";
+import {
+  isCategoryOnHome,
+  isInFooter,
+  isInHeader,
+} from "../../utils/storefront";
+import type { Category } from "../../types";
 import "./Categories.css";
 
-interface CategoryUI {
+type Placement = "showInHeader" | "showOnHome" | "showInFooter";
+
+const PLACEMENTS: { key: Placement; label: string }[] = [
+  { key: "showInHeader", label: "القائمة العلوية" },
+  { key: "showOnHome", label: "الرئيسية" },
+  { key: "showInFooter", label: "التذييل" },
+];
+
+// نفس حد storage.rules لصور التصنيفات.
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+interface CategoryUI extends Record<Placement, boolean> {
   id: string;
   name: string;
   nameEn: string;
   icon: string;
+  image: string;
   productsCount: number;
   subcategories: { id: string; name: string; productsCount: number }[];
   order: number;
 }
 
 const Categories: React.FC = () => {
-  const { setCategories: setStoreCategories } = useStore();
+  const { products } = useStore();
 
-  const [categories, setCategories] = useState<CategoryUI[]>([]);
+  // null = لم تصل البيانات بعد، حتى لا تظهر حالة "فارغ" قبل أوانها.
+  const [rawCategories, setRawCategories] = useState<Category[] | null>(null);
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CategoryUI | null>(
@@ -60,7 +84,10 @@ const Categories: React.FC = () => {
     name: "",
     nameEn: "",
     icon: "",
+    image: "",
   });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
   const [showSubModal, setShowSubModal] = useState(false);
   const [subParentId, setSubParentId] = useState<string | null>(null);
   const [editingSub, setEditingSub] = useState<{
@@ -70,36 +97,70 @@ const Categories: React.FC = () => {
   } | null>(null);
   const [subFormData, setSubFormData] = useState({ name: "", nameEn: "" });
 
-  // الاشتراك في التصنيفات من Firestore (المنتجات تأتي من المتجر المركزي)
-  useEffect(() => {
-    const unsubscribeCategories = subscribeToCategories(
-      (firestoreCategories) => {
-        const currentProducts = useStore.getState().products;
-        const categoriesUI = firestoreCategories.map((c) => ({
-          id: c.id,
-          name: c.name,
-          nameEn: c.nameEn || "",
-          icon: c.icon || "Package",
-          productsCount: currentProducts.filter((p) => p.category === c.id)
-            .length,
-          subcategories: (c.subcategories || []).map((sub) => ({
-            id: sub.id,
-            name: sub.name,
-            productsCount: currentProducts.filter(
-              (p) => p.subcategory === sub.id,
-            ).length,
-          })),
-          order: c.order ?? 0,
-        }));
-        setCategories(categoriesUI);
-        setStoreCategories(firestoreCategories);
-      },
-    );
+  useEffect(() => subscribeToCategories(setRawCategories), []);
 
-    return () => {
-      unsubscribeCategories();
-    };
-  }, [setStoreCategories]);
+  // المنتجات تأتي من المتجر المركزي، فيتحدث العدد مع كل تغيير فيها.
+  const categories = useMemo<CategoryUI[]>(
+    () =>
+      (rawCategories ?? []).map((c) => ({
+        id: c.id,
+        name: c.name,
+        nameEn: c.nameEn || "",
+        icon: c.icon || "Package",
+        image: c.image || "",
+        productsCount: products.filter((p) => p.category === c.id).length,
+        subcategories: (c.subcategories || []).map((sub) => ({
+          id: sub.id,
+          name: sub.name,
+          productsCount: products.filter((p) => p.subcategory === sub.id)
+            .length,
+        })),
+        order: c.order ?? 0,
+        showInHeader: isInHeader(c),
+        showOnHome: isCategoryOnHome(c),
+        showInFooter: isInFooter(c),
+      })),
+    [rawCategories, products],
+  );
+
+  // رابط المعاينة المحلي يُحرَّر عند تغيير الصورة أو مغادرة الصفحة.
+  useEffect(() => {
+    if (!imagePreview) return;
+    return () => URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
+
+  const handleSeed = async () => {
+    setLoading(true);
+    try {
+      await seedCategories(DEFAULT_CATEGORIES);
+    } catch (error) {
+      console.error("Error seeding categories:", error);
+      alert("حدث خطأ أثناء إضافة التصنيفات");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const togglePlacement = async (category: CategoryUI, key: Placement) => {
+    try {
+      await updateCategoryInFirestore(category.id, { [key]: !category[key] });
+    } catch (error) {
+      console.error("Error updating category visibility:", error);
+      alert("حدث خطأ أثناء تحديث ظهور التصنيف");
+    }
+  };
+
+  const handleImagePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > MAX_IMAGE_BYTES) {
+      alert("اختر صورة بحجم أقل من 2 ميجابايت");
+      return;
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
 
   const toggleExpand = (id: string) => {
     setExpandedIds((prev) =>
@@ -114,11 +175,14 @@ const Categories: React.FC = () => {
         name: category.name,
         nameEn: category.nameEn,
         icon: category.icon,
+        image: category.image,
       });
     } else {
       setEditingCategory(null);
-      setFormData({ name: "", nameEn: "", icon: "Package" });
+      setFormData({ name: "", nameEn: "", icon: "Package", image: "" });
     }
+    setImageFile(null);
+    setImagePreview("");
     setShowModal(true);
   };
 
@@ -127,11 +191,15 @@ const Categories: React.FC = () => {
     setLoading(true);
 
     try {
+      const image = imageFile
+        ? await uploadImage(imageFile, "categories")
+        : formData.image;
       if (editingCategory) {
         await updateCategoryInFirestore(editingCategory.id, {
           name: formData.name,
           nameEn: formData.nameEn,
           icon: formData.icon,
+          image,
           updatedAt: new Date(),
         });
       } else {
@@ -139,8 +207,11 @@ const Categories: React.FC = () => {
           name: formData.name,
           nameEn: formData.nameEn,
           icon: formData.icon,
-          image: "",
-          order: categories.length,
+          image,
+          order: Math.max(-1, ...categories.map((c) => c.order)) + 1,
+          showInHeader: false,
+          showOnHome: true,
+          showInFooter: true,
           createdAt: new Date(),
           updatedAt: new Date(),
         });
@@ -268,6 +339,26 @@ const Categories: React.FC = () => {
 
       {/* Categories List */}
       <div className="categories-card">
+        {rawCategories === null && (
+          <p className="categories-empty">جارٍ تحميل التصنيفات...</p>
+        )}
+        {rawCategories?.length === 0 && (
+          <div className="categories-empty">
+            <h3>لا توجد تصنيفات بعد</h3>
+            <p>
+              ابدأ بالتصنيفات الأساسية:{" "}
+              {DEFAULT_CATEGORIES.map((c) => c.name).join("، ")}. بعدها عدّلها
+              واختر أين يظهر كل واحد.
+            </p>
+            <button
+              className="btn btn-primary"
+              onClick={handleSeed}
+              disabled={loading}
+            >
+              إضافة التصنيفات الأساسية
+            </button>
+          </div>
+        )}
         <div className="categories-list">
           {categories.map((category) => {
             const IconComponent = iconMap[category.icon] || Package;
@@ -299,14 +390,42 @@ const Categories: React.FC = () => {
                       <ArrowDown size={14} />
                     </button>
                   </div>
-                  <span className="category-icon">
-                    <IconComponent size={20} />
-                  </span>
+                  {category.image ? (
+                    <img
+                      className="category-thumb"
+                      src={category.image}
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="category-icon">
+                      <IconComponent size={20} />
+                    </span>
+                  )}
                   <div className="category-info">
                     <span className="category-name">{category.name}</span>
                     <span className="category-count">
                       {category.productsCount} منتج
                     </span>
+                  </div>
+                  <div
+                    className="category-placements"
+                    role="group"
+                    aria-label={`أين يظهر تصنيف ${category.name}`}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="category-placements-label">يظهر في</span>
+                    {PLACEMENTS.map(({ key, label }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className="show-chip"
+                        aria-pressed={category[key]}
+                        onClick={() => togglePlacement(category, key)}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
                   <div className="category-actions">
                     <button
@@ -426,8 +545,29 @@ const Categories: React.FC = () => {
                     <option value="Gamepad2">🎮 ألعاب</option>
                     <option value="Headphones">🎧 سماعات</option>
                     <option value="Watch">⌚ ساعات</option>
+                    <option value="Plug">🔌 شواحن وملحقات</option>
                     <option value="Package">📦 أخرى</option>
                   </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="category-image">
+                    الصورة (تظهر في الصفحة الرئيسية)
+                  </label>
+                  <div className="category-image-field">
+                    {(imagePreview || formData.image) && (
+                      <img
+                        className="category-thumb large"
+                        src={imagePreview || formData.image}
+                        alt="معاينة صورة التصنيف"
+                      />
+                    )}
+                    <input
+                      id="category-image"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImagePick}
+                    />
+                  </div>
                 </div>
               </div>
               <div className="modal-footer">

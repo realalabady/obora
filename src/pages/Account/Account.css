@@ -45,13 +45,13 @@
 }
 
 .user-details h3 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   margin-bottom: 4px;
 }
 
 .user-details p {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--gray);
 }
 
@@ -69,7 +69,7 @@
   border: none;
   background: none;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 16.5px;
   color: var(--dark);
   cursor: pointer;
   transition: all 0.2s;
@@ -154,7 +154,7 @@
 }
 
 .form-section h3 {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 600;
   color: var(--primary);
   margin-bottom: 20px;
@@ -177,8 +177,8 @@
 }
 
 .form-group label {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15.5px;
+  font-weight: 600;
   color: var(--dark);
 }
 
@@ -186,7 +186,7 @@
   padding: 12px 15px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 15.5px;
   font-family: inherit;
   transition: all 0.2s;
 }
@@ -256,7 +256,7 @@
 }
 
 .address-details p {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--gray);
   margin-bottom: 3px;
   display: flex;
@@ -265,35 +265,35 @@
 }
 
 /* Buttons */
-.btn {
+:where(.account-page) .btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
   border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15.5px;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
   border: none;
 }
 
-.btn-primary {
+:where(.account-page) .btn-primary {
   background: var(--primary);
   color: white;
 }
 
-.btn-primary:hover {
+:where(.account-page) .btn-primary:hover {
   background: var(--primary-dark);
 }
 
-.btn-outline {
+:where(.account-page) .btn-outline {
   background: white;
   border: 1px solid var(--border);
   color: var(--dark);
 }
 
-.btn-outline:hover {
+:where(.account-page) .btn-outline:hover {
   border-color: var(--primary);
   color: var(--primary);
 }
@@ -359,7 +359,7 @@
   padding: 0.4rem 0.75rem;
   border-radius: 20px;
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .order-items {
@@ -393,7 +393,7 @@
 }
 
 .order-item .item-name {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--dark);
 }
 
@@ -403,7 +403,7 @@
 }
 
 .order-item .item-price {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--primary);
 }
 
@@ -512,7 +512,7 @@
     min-width: 0;
     justify-content: center;
     padding: 9px 14px;
-    font-size: 13px;
+    font-size: 14.5px;
     white-space: nowrap;
   }
 
@@ -586,7 +586,7 @@
 }
 
 .wishlist-info h4 {
-  font-size: 15px;
+  font-size: 16.5px;
   color: var(--dark);
   margin-bottom: 4px;
 }
@@ -596,7 +596,7 @@
 }
 
 .wishlist-price {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--primary);
 }
@@ -628,8 +628,8 @@
 
 .order-invoice-link {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink);
   border: 1px solid var(--line);

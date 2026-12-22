@@ -25,6 +25,7 @@ import {
 import { uploadImages } from "../../services/storage";
 import { scrapeProductByUrl, convertToProductVariants } from "../../services/scraperService";
 import type { Product, ProductVariantType, ProductVariant } from "../../types";
+import { isProductOnHome } from "../../utils/storefront";
 import "./Products.css";
 
 const Products: React.FC = () => {
@@ -44,6 +45,7 @@ const Products: React.FC = () => {
     category: "",
     stock: "",
     featured: false,
+    showOnHome: false,
     images: [] as string[],
     supplierUrl: "",
     supplierName: "",
@@ -99,6 +101,7 @@ const Products: React.FC = () => {
         category: product.category,
         stock: product.stock.toString(),
         featured: product.featured,
+        showOnHome: isProductOnHome(product),
         images: product.images,
         supplierUrl: product.supplierUrl || "",
         supplierName: product.supplierName || "",
@@ -126,6 +129,7 @@ const Products: React.FC = () => {
         category: "",
         stock: "",
         featured: false,
+        showOnHome: false,
         images: [],
         supplierUrl: "",
         supplierName: "",
@@ -228,6 +232,7 @@ const Products: React.FC = () => {
           : ["https://via.placeholder.com/300"],
         stock: stock,
         featured: formData.featured,
+        showOnHome: formData.showOnHome,
         createdAt: editingProduct?.createdAt || new Date(),
         updatedAt: new Date(),
       };
@@ -235,6 +240,9 @@ const Products: React.FC = () => {
       // Only add optional fields if they have valid values
       if (oldPrice && !isNaN(oldPrice)) {
         productData.oldPrice = oldPrice;
+      } else if (editingProduct) {
+        // إفراغ الحقل يحذف السعر القديم المحفوظ، ولا يُبقيه بصمت.
+        productData.oldPrice = undefined;
       }
       if (formData.supplierUrl?.trim()) {
         productData.supplierUrl = formData.supplierUrl.trim();
@@ -287,6 +295,17 @@ const Products: React.FC = () => {
     }
   };
 
+  const toggleOnHome = async (product: Product) => {
+    try {
+      await updateProductInFirestore(product.id, {
+        showOnHome: !isProductOnHome(product),
+      });
+    } catch (error) {
+      console.error("Error updating product visibility:", error);
+      alert("حدث خطأ أثناء تحديث ظهور المنتج");
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (confirm("هل أنت متأكد من حذف هذا المنتج؟")) {
       try {
@@ -299,7 +318,7 @@ const Products: React.FC = () => {
   };
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("ar-SA").format(price);
+    return new Intl.NumberFormat("ar-SA-u-nu-latn").format(price);
   };
 
   // تصدير المنتجات كملف CSV
@@ -332,7 +351,7 @@ const Products: React.FC = () => {
     });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `منتجات_${new Date().toLocaleDateString("ar-SA")}.csv`;
+    link.download = `منتجات_${new Date().toLocaleDateString("ar-SA-u-nu-latn")}.csv`;
     link.click();
   };
 
@@ -354,7 +373,7 @@ const Products: React.FC = () => {
           nameEn: item.nameEn || "",
           description: item.description || "",
           price: Number(item.price),
-          oldPrice: item.oldPrice ? Number(item.oldPrice) : undefined,
+          ...(item.oldPrice && { oldPrice: Number(item.oldPrice) }),
           category: item.category || "",
           images: item.images || ["https://via.placeholder.com/300"],
           stock: Number(item.stock) || 0,
@@ -424,6 +443,7 @@ const Products: React.FC = () => {
         category: "",
         stock: "10",
         featured: false,
+        showOnHome: false,
         images: scraped.images || [],
         supplierUrl: scraped.supplierUrl || "",
         supplierName: scraped.supplierName || "",
@@ -473,6 +493,7 @@ const Products: React.FC = () => {
           category: "",
           stock: "10",
           featured: false,
+          showOnHome: false,
           images: scraped.images || [],
           supplierUrl: scraped.supplierUrl || "",
           supplierName: scraped.supplierName || "",
@@ -669,6 +690,7 @@ const Products: React.FC = () => {
                 <th>السعر</th>
                 <th>المخزون</th>
                 <th>الحالة</th>
+                <th>يظهر في</th>
                 <th>الإجراءات</th>
               </tr>
             </thead>
@@ -740,6 +762,16 @@ const Products: React.FC = () => {
                     {product.featured && (
                       <span className="badge badge-primary">مميز</span>
                     )}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="show-chip"
+                      aria-pressed={isProductOnHome(product)}
+                      onClick={() => toggleOnHome(product)}
+                    >
+                      الرئيسية
+                    </button>
                   </td>
                   <td>
                     <div className="actions-cell">
@@ -886,9 +918,12 @@ const Products: React.FC = () => {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">السعر القديم (ر.س)</label>
+                    <label className="form-label">
+                      السعر القديم (ر.س) - اختياري
+                    </label>
                     <input
                       type="number"
+                      placeholder="اتركه فارغاً إن لم يوجد خصم"
                       className="form-input"
                       value={formData.oldPrice}
                       onChange={(e) =>
@@ -941,6 +976,19 @@ const Products: React.FC = () => {
                       }
                     />
                     <span>منتج مميز</span>
+                  </label>
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={formData.showOnHome}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          showOnHome: e.target.checked,
+                        })
+                      }
+                    />
+                    <span>يظهر في الصفحة الرئيسية</span>
                   </label>
                 </div>
 

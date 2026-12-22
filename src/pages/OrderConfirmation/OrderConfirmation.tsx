@@ -3,11 +3,20 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { getDoc } from "firebase/firestore";
 import { storeDoc } from "../../config/store";
 import { useStore } from "../../store/useStore";
+import { getSettings } from "../../services/firestore";
+import {
+  EMPTY_BANK_ACCOUNT,
+  isBankAccountReady,
+  type BankAccount,
+} from "../../config/payment";
+import BankDetails from "../../components/BankDetails/BankDetails";
+import CareContact from "../../components/CareContact/CareContact";
 import "./OrderConfirmation.css";
 
 interface ConfirmationOrder {
   id: string;
   total?: number;
+  paymentMethod?: string;
   paymentStatus?: string;
   status?: string;
   customer?: string;
@@ -18,6 +27,8 @@ const OrderConfirmation: React.FC = () => {
   const navigate = useNavigate();
   const { storeInfo } = useStore();
   const [order, setOrder] = useState<ConfirmationOrder | null>(null);
+  const [bankAccount, setBankAccount] =
+    useState<BankAccount>(EMPTY_BANK_ACCOUNT);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,7 +41,17 @@ const OrderConfirmation: React.FC = () => {
       try {
         const snap = await getDoc(storeDoc("orders", orderId));
         if (active && snap.exists()) {
-          setOrder({ id: snap.id, ...snap.data() } as ConfirmationOrder);
+          const loaded = { id: snap.id, ...snap.data() } as ConfirmationOrder;
+          setOrder(loaded);
+          // العميل يحوّل بعد الطلب، فيحتاج رقم الحساب هنا لا في صفحة الدفع فقط.
+          if (loaded.paymentMethod === "bank") {
+            const settings = await getSettings();
+            if (active)
+              setBankAccount({
+                ...EMPTY_BANK_ACCOUNT,
+                ...settings?.payment?.bank,
+              });
+          }
         }
       } catch (err) {
         console.error("Error loading order confirmation:", err);
@@ -45,7 +66,7 @@ const OrderConfirmation: React.FC = () => {
   }, [orderId]);
 
   const formatPrice = (price: number) =>
-    new Intl.NumberFormat("ar-SA", {
+    new Intl.NumberFormat("ar-SA-u-nu-latn", {
       style: "currency",
       currency: storeInfo.currency || "SAR",
     }).format(price);
@@ -85,6 +106,13 @@ const OrderConfirmation: React.FC = () => {
                 <div className="confirmation-paid">تم الدفع بنجاح ✓</div>
               )}
 
+              {order?.paymentMethod === "bank" &&
+                order.paymentStatus !== "paid" &&
+                order.status !== "cancelled" &&
+                isBankAccountReady(bankAccount) && (
+                  <BankDetails account={bankAccount} />
+                )}
+
               <div className="confirmation-actions">
                 {/* الفاتورة أولاً: هي ما يحتاجه العميل فور الدفع. */}
                 <Link
@@ -104,6 +132,12 @@ const OrderConfirmation: React.FC = () => {
                   مواصلة التسوق
                 </button>
               </div>
+
+              <CareContact
+                className="confirmation-care"
+                title="للاستفسار عن طلبك"
+                note="اذكر رقم الطلب عند التواصل معنا."
+              />
             </>
           )}
         </div>

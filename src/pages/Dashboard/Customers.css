@@ -14,7 +14,7 @@
 
 .page-header p {
   color: var(--gray);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 /* Filters */
@@ -68,7 +68,7 @@
 .data-table th {
   background: var(--light);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--gray);
 }
 
@@ -101,7 +101,7 @@
   align-items: center;
   gap: 6px;
   color: var(--gray);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 /* Role Badge */
@@ -109,8 +109,8 @@
   display: inline-block;
   padding: 5px 12px;
   border-radius: 20px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 600;
 }
 
 .role-badge.admin {
@@ -136,7 +136,7 @@
   padding: 8px 12px;
   border: none;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 14.5px;
   cursor: pointer;
   transition: all 0.2s;
   font-family: inherit;
@@ -192,7 +192,7 @@
   .data-table th,
   .data-table td {
     padding: 10px 8px;
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .user-cell .user-avatar {

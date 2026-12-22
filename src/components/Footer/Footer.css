@@ -5,19 +5,6 @@
   background: var(--espresso);
 }
 
-/* ---------- شريط الخدمة ---------- */
-.footer-service {
-  border-bottom: 1px solid var(--line);
-}
-
-.footer-service p {
-  padding-block: 30px;
-  font-size: 14px;
-  line-height: 1.8;
-  color: #b5a699;
-  max-width: 70ch;
-}
-
 /* ---------- الجسم ---------- */
 .footer-main {
   padding-block: 64px 48px;
@@ -36,7 +23,7 @@
 }
 
 .footer-about {
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1.85;
   color: var(--ink-soft);
   max-width: 44ch;
@@ -49,7 +36,7 @@
 }
 
 .footer-social a {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--ink);
   border-bottom: 1px solid var(--line);
   padding-bottom: 2px;
@@ -76,7 +63,7 @@
 .footer-links a,
 .footer-contact a,
 .footer-contact li {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--ink-soft);
   transition: color 180ms var(--ease);
   line-height: 1.6;
@@ -144,18 +131,18 @@
 }
 
 .footer-cr-nums dt {
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--mid);
   margin-bottom: 4px;
 }
 
 .footer-cr-nums dd {
-  font-size: 15px;
+  font-size: 16.5px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   direction: ltr;
   text-align: right;
 }
@@ -163,7 +150,7 @@
 /* يُدفع إلى الطرف البعيد ليملأ الشريط عرضاً */
 .footer-cr-verify {
   margin-inline-start: auto;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--camel);
   border-bottom: 1px solid currentColor;
   padding-bottom: 2px;
@@ -189,7 +176,7 @@
 
 .footer-bottom .meta {
   color: var(--mid);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .footer-line {
@@ -226,7 +213,7 @@
 
   .footer-title {
     margin-bottom: 12px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .footer-links,
@@ -237,7 +224,7 @@
   .footer-links a,
   .footer-contact a,
   .footer-contact li {
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.5;
   }
 
@@ -269,18 +256,18 @@
   }
 
   .footer-cr-nums dt {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .footer-cr-nums dd {
-    font-size: 13.5px;
+    font-size: 15px;
   }
 
   /* على الجوال: الرمز والهوية في صف، والرابط سطر كامل تحته */
   .footer-cr-verify {
     margin-inline-start: 0;
     width: 100%;
-    font-size: 12px;
+    font-size: 13.5px;
   }
 
   .footer-bottom-content {
@@ -292,6 +279,6 @@
   }
 
   .footer-bottom .meta {
-    font-size: 9px;
+    font-size: 12px;
   }
 }

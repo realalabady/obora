@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import type { LegalDocument } from "../../data/legalContent";
+import CareContact from "../../components/CareContact/CareContact";
 import "./Legal.css";
 
 /**
@@ -69,6 +70,8 @@ const LegalDocumentView: React.FC<Props> = ({ doc }) => {
             )}
           </div>
         )}
+
+        <CareContact className="legal-care" />
 
         {doc.lastUpdated && (
           <p className="legal-last-updated">آخر تحديث: {doc.lastUpdated}</p>

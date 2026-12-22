@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { getSettings } from "../../services/firestore";
+import CareContact from "../../components/CareContact/CareContact";
 import "./Cart.css";
 
 interface ShippingSettings {
@@ -42,7 +43,7 @@ const Cart: React.FC = () => {
   }, []);
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("ar-SA", {
+    return new Intl.NumberFormat("ar-SA-u-nu-latn", {
       style: "currency",
       currency: "SAR",
     }).format(price);
@@ -206,6 +207,8 @@ const Cart: React.FC = () => {
                 <span>📱</span>
               </div>
             </div>
+
+            <CareContact className="cart-care" title="تحتاج مساعدة في طلبك؟" />
           </div>
         </div>
       </div>
