@@ -6,7 +6,7 @@ import "./Contact.css";
 
 const Contact: React.FC = () => {
   const { storeInfo } = useStore();
-  const waLink = whatsAppLink(storeInfo.storePhone);
+  const waLink = whatsAppLink(storeInfo.whatsapp || storeInfo.storePhone);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -61,19 +61,19 @@ const Contact: React.FC = () => {
                     {storeInfo.storePhone || "غير متوفر"}
                   </bdi>
                 </p>
-                <span>متاح 24/7</span>
               </div>
             </div>
 
+            {storeInfo.storeEmail && (
             <div className="info-card">
               <div className="info-icon">
               </div>
               <div>
                 <h3>البريد الإلكتروني</h3>
                 <p>{storeInfo.storeEmail || "غير متوفر"}</p>
-                <span>نرد خلال 24 ساعة</span>
               </div>
             </div>
+            )}
 
             <div className="info-card">
               <div className="info-icon">
@@ -81,16 +81,6 @@ const Contact: React.FC = () => {
               <div>
                 <h3>العنوان</h3>
                 <p>{storeInfo.storeAddress || "المملكة العربية السعودية"}</p>
-              </div>
-            </div>
-
-            <div className="info-card">
-              <div className="info-icon">
-              </div>
-              <div>
-                <h3>ساعات العمل</h3>
-                <p>السبت - الخميس: 9 ص - 10 م</p>
-                <span>الجمعة: 4 م - 10 م</span>
               </div>
             </div>
 

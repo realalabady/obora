@@ -47,13 +47,13 @@
 }
 
 .care-list a {
-  color: var(--teal);
+  color: var(--primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 
 .care-list a:hover {
-  color: var(--navy);
+  color: var(--primary-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

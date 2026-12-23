@@ -14,3 +14,11 @@ export const isProductOnHome = (p: Product) =>
 
 export const categoryPath = (c: Category) =>
   `/products?category=${encodeURIComponent(c.id)}`;
+
+/** المنتج قد ينتمي لأكثر من تصنيف (الرئيسي والفرعي وتصنيفات إضافية). */
+export const inCategory = (p: Product, id: string) =>
+  p.category === id || p.subcategory === id || !!p.categoryIds?.includes(id);
+
+/** ترتيب المنتجات داخل التصنيف؛ منتج بلا ترتيب (جديد) يأتي أولاً. */
+export const byCategoryRank = (id: string) => (a: Product, b: Product) =>
+  (a.categoryRank?.[id] ?? -1) - (b.categoryRank?.[id] ?? -1);

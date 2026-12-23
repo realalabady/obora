@@ -6,34 +6,34 @@
 
 :root {
   /* ============================================================
-     لوحة Obora: كحلي، تركوازي، ثلجي، رمادي فاتح.
+     لوحة Obora: كحلي وأبيض ورماديات هادئة.
      أربعة ألوان فقط تحمل الصفحة.
      ============================================================ */
-  --navy: #071b2b;
-  --teal: #167d8d;
-  --ice: #b9e4e8;
-  --mist: #eeeeee;
+  --navy: #162c47;
+  --teal: #162c47;
+  --ice: #e2f8ff;
+  --mist: #ffffff;
 
   /* درجات مشتقة من الأربعة */
-  --navy-deep: #04111c;
-  --navy-soft: #0f2c42;
-  --teal-deep: #0f5f6b;
-  --ice-soft: #dcf1f3;
+  --navy-deep: #13253c;
+  --navy-soft: #394c63;
+  --teal-deep: #13253c;
+  --ice-soft: #eef8fc;
 
   /* الأسطح */
   --cream: var(--mist);
-  --ivory: #f6f7f7;
-  --sand: #e2e6e8;
+  --ivory: #f9fafb;
+  --sand: #e5e7eb;
   --paper: #ffffff;
 
   /* الحبر */
-  --ink: var(--navy);
-  --ink-soft: #4a5d6b;
-  --ink-faint: #8796a1;
-  --line: rgba(7, 27, 43, 0.14);
-  --line-soft: rgba(7, 27, 43, 0.08);
+  --ink: #231f1e;
+  --ink-soft: #6b7280;
+  --ink-faint: #9ca3af;
+  --line: #e5e7eb;
+  --line-soft: #f3f4f6;
 
-  --oxblood: #b3261e;
+  --oxblood: #991b1b;
   --ok: #1e8a5a;
 
   /* أسماء سابقة لا تزال مستعملة في بقية الصفحات ولوحة التحكم */
@@ -79,13 +79,13 @@
   --sans: "Readex Pro", "Noto Kufi Arabic", "Segoe UI", sans-serif;
   --mono: "Readex Pro", "Noto Kufi Arabic", "Segoe UI", sans-serif;
 
-  --measure: 1320px;
-  --gutter: 24px;
-  --section: 96px;
+  --measure: 1280px;
+  --gutter: 10px;
+  --section: 64px;
 
-  --radius-sm: 4px;
-  --radius: 8px;
-  --radius-lg: 14px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 16px;
 
   --shadow-sm: 0 1px 2px rgba(7, 27, 43, 0.04);
   --shadow-md: 0 4px 18px rgba(7, 27, 43, 0.07);
@@ -100,7 +100,20 @@
   --gradient-gold: var(--caramel);
   --gradient-dark: var(--ink);
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* واجهة المتجر: تتبدل في الوضع الداكن أدناه */
+  --page: #ffffff;
+  --alt: #f9fafb;
+  --crumb: #f3f4f6;
+  --tint: rgb(22 44 71 / 0.1);
+  --square-m: #f3f4f6;
+  --ink-nav: #374151;
+  --ink-icon: #374151;
+  --ink-sub: #4b5563;
+  --primary-ink: #162c47;
+  --btn: #162c47;
+  --btn-ink: #e2f8ff;
 }
 
 * {
@@ -115,12 +128,12 @@ html {
 
 body {
   font-family: var(--sans);
-  background-color: var(--cream);
+  background-color: var(--page);
   color: var(--ink);
   direction: rtl;
-  font-size: 17px;
-  line-height: 1.7;
-  font-weight: 500;
+  font-size: 15px;
+  line-height: 26px;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -314,7 +327,7 @@ textarea {
   padding: 12px 24px;
   border-radius: var(--radius);
   font-weight: 600;
-  font-size: 16.5px;
+  font-size: 15px;
   font-family: var(--sans);
   line-height: 1.2;
   border: 1px solid transparent;
@@ -330,12 +343,12 @@ textarea {
 }
 
 .btn-primary {
-  background: var(--ink);
-  color: var(--bone);
+  background: var(--btn);
+  color: var(--btn-ink);
 }
 
 .btn-primary:hover {
-  background: var(--oud);
+  opacity: 0.8;
 }
 
 .btn-secondary {
@@ -951,4 +964,28 @@ textarea {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* الوضع الداكن لواجهة المتجر (الزر في الترويسة) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #121313;
+  --cream: #121313;
+  --paper: #1d1f1f;
+  --ivory: #1d1f1f;
+  --sand: #2e3131;
+  --alt: #1d1f1f;
+  --crumb: #1d1f1f;
+  --tint: rgb(226 248 255 / 0.08);
+  --square-m: #1d1f1f;
+  --ink: #eef0f0;
+  --ink-nav: #d5d9d9;
+  --ink-icon: #eef0f0;
+  --ink-sub: #aaafaf;
+  --ink-soft: #aaafaf;
+  --line: #2e3131;
+  --line-soft: #2e3131;
+  --primary-ink: #e2f8ff;
+  --btn: #e2f8ff;
+  --btn-ink: #162c47;
 }

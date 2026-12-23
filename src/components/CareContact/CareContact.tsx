@@ -21,7 +21,7 @@ const CareContact: React.FC<CareContactProps> = ({
   const { storeInfo } = useStore();
   const phone = storeInfo.storePhone;
   const email = storeInfo.storeEmail;
-  const wa = whatsAppLink(phone);
+  const wa = whatsAppLink(storeInfo.whatsapp || phone);
 
   if (!phone && !email) return null;
 

@@ -1,104 +1,43 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Heart } from "lucide-react";
 import type { Product } from "../../types";
 import { useStore } from "../../store/useStore";
-import CartControl from "./CartControl";
+import { useCartToast } from "../../hooks/useCartToast";
+import Price from "../Price/Price";
 import "./ProductCard.css";
 
-/** من هذا العدد فأقل تعرض البطاقة الكمية المتبقية. */
-const LOW_STOCK = 4;
-
-interface ProductCardProps {
-  product: Product;
-}
-
-// بطاقة منتج: صورة كبيرة + مواصفة بخط أحادي. بلا أيقونات وبلا تقييمات مُختلقة.
-const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const { toggleWishlist, isInWishlist, categories } = useStore();
-  const wishlisted = isInWishlist(product.id);
-
-  const categoryName =
-    categories.find((c) => c.id === product.category)?.name || product.category;
-
-  const discount = product.oldPrice
-    ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
-    : 0;
-
-  const formatPrice = (price: number) =>
-    new Intl.NumberFormat("ar-SA-u-nu-latn", {
-      style: "currency",
-      currency: "SAR",
-      maximumFractionDigits: 0,
-    }).format(price);
-
+const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
+  const { addToCart, toggleWishlist, isInWishlist } = useStore();
+  const { notifyAdded } = useCartToast();
+  const navigate = useNavigate();
+  const saved = isInWishlist(product.id);
   const soldOut = product.stock === 0;
-  const lowStock = product.stock > 0 && product.stock <= LOW_STOCK;
+  const to = `/product/${product.id}`;
+
+  // اللون والسعة يُختاران في صفحة المنتج، فلا تُضاف قطعة بلا خيار.
+  const add = () => {
+    if (product.hasVariants && product.variantTypes?.length) return navigate(to);
+    addToCart(product);
+    notifyAdded(product);
+  };
 
   return (
-    <article className="product-card">
-      <Link
-        to={`/product/${product.id}`}
-        className="product-image photo-frame"
-        aria-label={product.name}
-      >
-        {product.images[0] ? (
-          <img
-            src={product.images[0]}
-            alt={product.name}
-            loading="lazy"
-            className="photo"
-            width="600"
-            height="750"
-          />
-        ) : (
-          <span className="product-image-empty meta">لا توجد صورة</span>
-        )}
-
-        {(discount > 0 || soldOut) && (
-          <div className="product-tags">
-            {discount > 0 && !soldOut && (
-              <span className="product-tag product-tag-sale">
-                −{discount}٪
-              </span>
-            )}
-            {soldOut && <span className="product-tag">نفدت</span>}
-          </div>
-        )}
+    <article className="pcard">
+      <Link to={to} className="pcard-img" aria-label={product.name}>
+        {product.images[0] && <img src={product.images[0]} alt={product.name} loading="lazy" onLoad={(e) => e.currentTarget.classList.add("is-in")} />}
+        {product.promotionTitle && <span className="pcard-promo">{product.promotionTitle}</span>}
       </Link>
-
-      <div className="product-content">
-        {categoryName && (
-          <span className="product-category meta">{categoryName}</span>
-        )}
-
-        <h3 className="product-title">
-          <Link to={`/product/${product.id}`}>{product.name}</Link>
-        </h3>
-
-        <div className="product-pricing">
-          <span className="current-price price">
-            {formatPrice(product.price)}
-          </span>
-          {product.oldPrice && (
-            <span className="old-price price">
-              {formatPrice(product.oldPrice)}
-            </span>
-          )}
+      <div className="pcard-body">
+        <h3><Link to={to}>{product.name}</Link></h3>
+        {product.subtitle && <p>{product.subtitle}</p>}
+        <div className="pcard-price">
+          <Price value={product.price} />
+          {!!product.oldPrice && <del><Price value={product.oldPrice} /></del>}
         </div>
-
-        {lowStock && (
-          <p className="product-low">متبقي {product.stock} فقط</p>
-        )}
-
-        <div className="product-foot">
-          <CartControl product={product} />
-          <button
-            className={`save-btn ${wishlisted ? "is-saved" : ""}`}
-            aria-pressed={wishlisted}
-            onClick={() => toggleWishlist(product.id)}
-          >
-            {wishlisted ? "محفوظ" : "حفظ"}
-          </button>
+        <div className="pcard-foot">
+          <button className="pcard-add" onClick={add} disabled={soldOut}>{soldOut ? "نفدت الكمية" : "أضف إلى السلة"}</button>
+          <button className={`pcard-save ${saved ? "is-on" : ""}`} onClick={() => toggleWishlist(product.id)} aria-pressed={saved} aria-label={saved ? "إزالة من المفضلة" : "أضف إلى المفضلة"}><Heart size={18} fill={saved ? "currentColor" : "none"} /></button>
         </div>
       </div>
     </article>

@@ -9,7 +9,6 @@ import {
   RotateCcw,
   ExternalLink,
   FileText,
-  Truck,
   ShieldCheck,
   HelpCircle,
 } from "lucide-react";
@@ -33,9 +32,7 @@ type TabKey = keyof LegalContent;
 
 const tabs: { id: TabKey; label: string; icon: typeof FileText }[] = [
   { id: "returns", label: "الاسترجاع والاستبدال", icon: RotateCcw },
-  { id: "shipping", label: "الشحن والتوصيل", icon: Truck },
   { id: "privacy", label: "الخصوصية", icon: ShieldCheck },
-  { id: "faq", label: "الأسئلة الشائعة", icon: HelpCircle },
 ];
 
 const newId = (prefix: string) =>

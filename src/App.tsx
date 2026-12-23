@@ -1,5 +1,5 @@
 import React, { useEffect, useState, lazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./config/firebase";
@@ -12,6 +12,7 @@ import {
   subscribeToSettings,
 } from "./services/firestore";
 import { useStore } from "./store/useStore";
+import { mergeLanding } from "./data/landingContent";
 
 // Layouts (loaded immediately - small components)
 import Header from "./components/Header/Header";
@@ -31,13 +32,10 @@ const ProductsPage = lazy(() => import("./pages/Products/Products"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail/ProductDetail"));
 const Account = lazy(() => import("./pages/Account/Account"));
 const Contact = lazy(() => import("./pages/Contact/Contact"));
-const About = lazy(() => import("./pages/About/About"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword/ForgotPassword"));
 const NotFound = lazy(() => import("./pages/NotFound/NotFound"));
 const Privacy = lazy(() => import("./pages/Legal/Privacy"));
-const Shipping = lazy(() => import("./pages/Legal/Shipping"));
 const Returns = lazy(() => import("./pages/Legal/Returns"));
-const FAQ = lazy(() => import("./pages/Legal/FAQ"));
 const OrderConfirmation = lazy(() => import("./pages/OrderConfirmation/OrderConfirmation"));
 const InvoiceView = lazy(() => import("./pages/InvoiceView/InvoiceView"));
 
@@ -54,6 +52,7 @@ const CJProducts = lazy(() => import("./pages/Dashboard/CJProducts"));
 const CJOrders = lazy(() => import("./pages/Dashboard/CJOrders"));
 const CJSettings = lazy(() => import("./pages/Dashboard/CJSettings"));
 const LegalPages = lazy(() => import("./pages/Dashboard/LegalPages"));
+const LandingPage = lazy(() => import("./pages/Dashboard/LandingPage"));
 
 // Styles
 import "./styles/globals.css";
@@ -96,7 +95,7 @@ const StoreLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 const App: React.FC = () => {
-  const { setUser, setProducts, setCategories, setStoreInfo, setBusinessInfo } =
+  const { setUser, setProducts, setCategories, setStoreInfo, setBusinessInfo, setLanding } =
     useStore();
   const [loading, setLoading] = useState(true);
 
@@ -116,13 +115,15 @@ const App: React.FC = () => {
         ) as Partial<T>;
       if (settings?.store) setStoreInfo(filled(settings.store));
       if (settings?.business) setBusinessInfo(filled(settings.business));
+      // بلا مستند (أو عند فشل القراءة) تبقى آخر نسخة محفوظة في المتصفح.
+      setLanding(settings ? mergeLanding(settings.landing) : useStore.getState().landing ?? mergeLanding());
     });
     return () => {
       unsubProducts();
       unsubCategories();
       unsubSettings();
     };
-  }, [setProducts, setCategories, setStoreInfo, setBusinessInfo]);
+  }, [setProducts, setCategories, setStoreInfo, setBusinessInfo, setLanding]);
 
   // الحفاظ على جلسة المستخدم عند تحديث الصفحة
   useEffect(() => {
@@ -205,6 +206,7 @@ const App: React.FC = () => {
           <Route path="analytics" element={<Analytics />} />
           <Route path="settings" element={<Settings />} />
           <Route path="legal" element={<LegalPages />} />
+          <Route path="landing" element={<LandingPage />} />
           <Route path="messages" element={<Messages />} />
           <Route path="cj-products" element={<CJProducts />} />
           <Route path="cj-orders" element={<CJOrders />} />
@@ -267,11 +269,7 @@ const App: React.FC = () => {
         />
         <Route
           path="/about"
-          element={
-            <StoreLayout>
-              <About />
-            </StoreLayout>
-          }
+          element={<Navigate to="/" replace />}
         />
 
         {/* Legal Pages */}
@@ -285,11 +283,7 @@ const App: React.FC = () => {
         />
         <Route
           path="/shipping"
-          element={
-            <StoreLayout>
-              <Shipping />
-            </StoreLayout>
-          }
+          element={<Navigate to="/" replace />}
         />
         <Route
           path="/returns"
@@ -301,11 +295,7 @@ const App: React.FC = () => {
         />
         <Route
           path="/faq"
-          element={
-            <StoreLayout>
-              <FAQ />
-            </StoreLayout>
-          }
+          element={<Navigate to="/" replace />}
         />
 
         {/* 404 */}

@@ -54,7 +54,7 @@
 
 /* Cart Items */
 .cart-items {
-  background: white;
+  background: var(--paper);
   border-radius: 16px;
   padding: 25px;
   box-shadow: 0 2px 10px rgba(7, 27, 43, 0.06);
@@ -94,7 +94,7 @@
 }
 
 .item-name:hover {
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .item-category {
@@ -112,7 +112,7 @@
 .variant-tag {
   font-size: 13.5px;
   background: var(--primary-light);
-  color: var(--primary);
+  color: var(--primary-ink);
   padding: 3px 10px;
   border-radius: 20px;
   font-weight: 600;
@@ -121,7 +121,7 @@
 .item-price-mobile {
   display: none;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-ink);
   margin-top: 10px;
 }
 
@@ -179,7 +179,7 @@
 .item-price {
   font-size: 18px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-ink);
   min-width: 120px;
   text-align: left;
 }
@@ -232,7 +232,7 @@
 
 /* Cart Summary */
 .cart-summary {
-  background: white;
+  background: var(--paper);
   border-radius: 16px;
   padding: 25px;
   box-shadow: 0 2px 10px rgba(7, 27, 43, 0.06);
@@ -404,3 +404,5 @@
     font-size: 13.5px;
   }
 }
+
+html[data-theme="dark"] .cart-page .btn-danger { color: #fca5a5; border-color: #fca5a5; }

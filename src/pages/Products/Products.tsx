@@ -1,178 +1,64 @@
 import React, { useState } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { LayoutGrid, List } from "lucide-react";
+import Breadcrumb from "../../components/Breadcrumb/Breadcrumb";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { useStore } from "../../store/useStore";
+import { byCategoryRank, categoryPath, inCategory } from "../../utils/storefront";
 import "./Products.css";
 
 const Products: React.FC = () => {
-  const [searchParams] = useSearchParams();
+  const [params] = useSearchParams();
   const { products, categories } = useStore();
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [sortBy, setSortBy] = useState("newest");
-  const [showFilters, setShowFilters] = useState(false);
+  const [list, setList] = useState(false);
+  const [sort, setSort] = useState("suggested");
 
-  const categoryParam = searchParams.get("category");
-  const featuredParam = searchParams.get("featured");
-  const searchParam = searchParams.get("search");
+  const categoryId = params.get("category");
+  const search = params.get("search")?.trim() || "";
+  const category = categories.find((c) => c.id === categoryId);
+  const parent = categories.find((c) => c.id === category?.parentId);
+  const title = category?.name || (search ? `نتائج البحث عن: ${search}` : "جميع المنتجات");
 
-  // فلترة المنتجات
-  let filteredProducts = [...products];
+  // البحث من رابط الصفحة وحده: فلتر لا يظهر في العنوان أسوأ من غيابه.
+  const q = search.toLowerCase();
+  const shown = products.filter(
+    (p) =>
+      (!categoryId || inCategory(p, categoryId)) &&
+      (!q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)),
+  );
+  if (sort === "price-low") shown.sort((a, b) => a.price - b.price);
+  else if (sort === "price-high") shown.sort((a, b) => b.price - a.price);
+  else if (sort === "name") shown.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  else if (categoryId) shown.sort(byCategoryRank(categoryId));
 
-  // فلتر حسب التصنيف
-  if (categoryParam) {
-    filteredProducts = filteredProducts.filter(
-      (p) =>
-        p.category === categoryParam ||
-        p.category.toLowerCase() === categoryParam.toLowerCase(),
-    );
-  }
-
-  // فلتر المنتجات المختارة
-  if (featuredParam === "true") {
-    filteredProducts = filteredProducts.filter((p) => p.featured);
-  }
-
-  // فلتر البحث: من رابط الصفحة وحده.
-  // كان يقرأ أيضاً searchQuery العام، وهو نص حقل البحث في الرأس ويبقى في
-  // الذاكرة بعد إغلاق طبقة البحث. فمن بحث عن "كوري" ثم فتح "كل الأجهزة"
-  // يرى ثلاثة أصناف فقط وعنوان الصفحة يقول "كل الأجهزة"، بلا أي إشارة
-  // إلى وجود فلتر. الفلتر الخفي أسوأ من غياب الفلتر.
-  const activeSearch = searchParam;
-  if (activeSearch) {
-    filteredProducts = filteredProducts.filter(
-      (p) =>
-        p.name.includes(activeSearch) ||
-        p.nameEn.toLowerCase().includes(activeSearch.toLowerCase()) ||
-        p.description.includes(activeSearch),
-    );
-  }
-
-  // الترتيب
-  switch (sortBy) {
-    case "price-low":
-      filteredProducts.sort((a, b) => a.price - b.price);
-      break;
-    case "price-high":
-      filteredProducts.sort((a, b) => b.price - a.price);
-      break;
-    case "name":
-      filteredProducts.sort((a, b) => a.name.localeCompare(b.name, "ar"));
-      break;
-    case "newest":
-    default:
-      filteredProducts.sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
-  }
-
-  const getPageTitle = () => {
-    if (featuredParam === "true") return "عروض اليوم";
-    if (categoryParam) {
-      const cat = categories.find(
-        (c) =>
-          c.id === categoryParam ||
-          c.nameEn.toLowerCase() === categoryParam.toLowerCase(),
-      );
-      return cat?.name || categoryParam;
-    }
-    if (activeSearch) return `نتائج البحث: ${activeSearch}`;
-    return "كل الأجهزة";
-  };
+  const trail = [
+    ...(parent ? [{ label: parent.name, to: categoryPath(parent) }] : []),
+    { label: title },
+  ];
 
   return (
-    <div className="products-page">
-      <div className="container">
-        {/* Page Header */}
-        <div className="page-header">
-          <h1>{getPageTitle()}</h1>
-          <p className="meta">{filteredProducts.length} صنف</p>
+    <div>
+      <Breadcrumb items={trail} />
+      <div className="shell">
+        <h1 className="plist-title">{title}</h1>
+        <div className="plist-bar">
+          <div>
+            <button className={list ? "" : "is-on"} onClick={() => setList(false)} aria-pressed={!list} aria-label="عرض شبكي"><LayoutGrid size={18} /></button>
+            <button className={list ? "is-on" : ""} onClick={() => setList(true)} aria-pressed={list} aria-label="عرض قائمة"><List size={18} /></button>
+          </div>
+          <label>ترتيب حسب:
+            <select value={sort} onChange={(e) => setSort(e.target.value)}>
+              <option value="suggested">مقترحاتنا</option>
+              <option value="price-high">السعر من الأعلى للأقل</option>
+              <option value="price-low">السعر من الأقل للأعلى</option>
+              <option value="name">الاسم</option>
+            </select>
+          </label>
         </div>
-
-        {/* Toolbar */}
-        <div className="products-toolbar">
-          <button
-            className="filter-toggle"
-            onClick={() => setShowFilters(!showFilters)}
-          >
-            الفلاتر
-          </button>
-
-          <div className="toolbar-right">
-            {/* Sort */}
-            <div className="sort-select">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option value="newest">الأحدث</option>
-                <option value="price-low">السعر: من الأقل للأعلى</option>
-                <option value="price-high">السعر: من الأعلى للأقل</option>
-                <option value="name">الاسم</option>
-              </select>
-            </div>
-
-            {/* View Mode */}
-            {/* العرض: كلمات لا أيقونات */}
-            <div className="view-modes">
-              <button
-                className={viewMode === "grid" ? "active" : ""}
-                onClick={() => setViewMode("grid")}
-                aria-pressed={viewMode === "grid"}
-              >
-                شبكة
-              </button>
-              <button
-                className={viewMode === "list" ? "active" : ""}
-                onClick={() => setViewMode("list")}
-                aria-pressed={viewMode === "list"}
-              >
-                قائمة
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Filters Sidebar */}
-        {showFilters && (
-          <div className="filters-sidebar">
-            <h3>التصنيفات</h3>
-            <ul className="category-list">
-              <li>
-                <Link to="/products" className={!categoryParam ? "active" : ""}>
-                  كل الأجهزة
-                </Link>
-              </li>
-              {categories.map((cat) => (
-                <li key={cat.id}>
-                  <Link
-                    to={`/products?category=${cat.id}`}
-                    className={categoryParam === cat.id ? "active" : ""}
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Products Grid */}
-        {filteredProducts.length > 0 ? (
-          <div className={`products-grid ${viewMode}`}>
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+        {shown.length > 0 ? (
+          <div className={`plist ${list ? "is-list" : ""}`}>{shown.map((p) => <ProductCard key={p.id} product={p} />)}</div>
         ) : (
-          <div className="no-products">
-            <p>لا توجد منتجات</p>
-            {categoryParam && (
-              <Link to="/products" className="btn btn-primary">
-                عرض كل الأجهزة
-              </Link>
-            )}
-          </div>
+          <div className="plist-empty"><p>لا توجد منتجات</p><Link to="/" className="btn btn-primary">عودة للرئيسية</Link></div>
         )}
       </div>
     </div>

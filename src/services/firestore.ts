@@ -21,6 +21,7 @@ import type { Product, Category } from "../types";
 import { useStore } from "../store/useStore";
 import { buildInvoiceSnapshot } from "../utils/invoice";
 import type { BusinessInfo } from "../config/business";
+import type { LandingContent } from "../data/landingContent";
 
 // كل المسارات هنا مقيّدة بمتجر واحد (stores/{STORE_ID}/...) عبر storeCol/storeDoc.
 // لا تستخدم collection(db, "...") مباشرة: المسارات العامة مشتركة بين كل المتاجر
@@ -508,6 +509,7 @@ export interface StoreSettings {
     storeName: string;
     storeEmail: string;
     storePhone: string;
+    whatsapp?: string;
     storeAddress: string;
     currency: string;
     language: string;
@@ -535,6 +537,8 @@ export interface StoreSettings {
   // الهوية النظامية والفاتورة. الاسم "business" لا "legal": مستند
   // settings/legal مأخوذ أصلاً لنصوص الصفحات النظامية (الشحن، الاسترجاع...).
   business?: Partial<BusinessInfo>;
+  /** صور الرئيسية وبنراتها، تُحرَّر من لوحة التحكم → تعديل الرئيسية */
+  landing?: Partial<LandingContent>;
   updatedAt?: Date;
 }
 
@@ -570,7 +574,11 @@ export const subscribeToSettings = (
     (docSnap) => {
       callback(docSnap.exists() ? (docSnap.data() as StoreSettings) : null);
     },
-    snapshotError("settings/store"),
+    (error) => {
+      snapshotError("settings/store")(error);
+      // الرئيسية تنتظر هذا المستند لتعرف صورها؛ عند الفشل تعرض الافتراضية.
+      callback(null);
+    },
   );
 };
 

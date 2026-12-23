@@ -35,6 +35,29 @@ export const uploadImage = async (
 };
 
 /**
+ * يصغّر الصورة ويحوّلها إلى WebP قبل الرفع: صورة الجوال 8MB تصبح مئات
+ * الكيلوبايتات، فلا يرفضها حد 5MB في storage.rules ولا تبطئ الرئيسية.
+ * SVG وGIF تمر كما هي، وكذلك أي صورة لا يصغّرها التحويل.
+ */
+export const shrinkImage = async (file: File, maxSide = 2000): Promise<File> => {
+  if (/svg|gif/.test(file.type)) return file;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/webp", 0.86),
+  );
+  if (!blob || blob.size >= file.size) return file;
+  // متصفح لا يدعم ترميز WebP يعيد PNG، فالامتداد من النوع الفعلي.
+  const ext = blob.type.split("/")[1];
+  return new File([blob], file.name.replace(/\.[^.]*$/, "") + "." + ext, { type: blob.type });
+};
+
+/**
  * Upload multiple image files and return array of download URLs
  */
 export const uploadImages = async (

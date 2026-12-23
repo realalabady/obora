@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import type { LegalDocument } from "../../data/legalContent";
-import CareContact from "../../components/CareContact/CareContact";
+import Breadcrumb from "../../components/Breadcrumb/Breadcrumb";
 import "./Legal.css";
 
 /**
@@ -25,13 +25,11 @@ interface Props {
 
 const LegalDocumentView: React.FC<Props> = ({ doc }) => {
   return (
-    <div className="legal-page">
-      <div className="legal-hero">
+    <div className="policy">
+      <Breadcrumb items={[{ label: doc.title }]} />
+      <div className="shell policy-body">
         <h1>{doc.title}</h1>
         {doc.subtitle && <p>{doc.subtitle}</p>}
-      </div>
-
-      <div className="legal-content">
         {doc.sections.map((section) => (
           <div key={section.id} className="legal-section">
             {section.heading && <h2>{section.heading}</h2>}
@@ -70,8 +68,6 @@ const LegalDocumentView: React.FC<Props> = ({ doc }) => {
             )}
           </div>
         )}
-
-        <CareContact className="legal-care" />
 
         {doc.lastUpdated && (
           <p className="legal-last-updated">آخر تحديث: {doc.lastUpdated}</p>

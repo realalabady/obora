@@ -14,7 +14,7 @@ const NotFound: React.FC = () => {
             الصفحة الرئيسية
           </Link>
           <Link to="/products" className="btn btn-outline btn-lg">
-            تصفح الأجهزة
+            تصفح المنتجات
           </Link>
         </div>
       </div>

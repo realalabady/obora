@@ -55,9 +55,9 @@ const Cart: React.FC = () => {
         <div className="container">
           <div className="empty-cart">
             <h2>سلة التسوق فارغة</h2>
-            <p>لم تقم بإضافة أي أجهزة إلى سلة التسوق بعد</p>
+            <p>لم تقم بإضافة أي منتجات إلى سلة التسوق بعد</p>
             <Link to="/products" className="btn btn-primary btn-lg">
-              تصفح الأجهزة
+              تصفح المنتجات
             </Link>
           </div>
         </div>
@@ -198,15 +198,6 @@ const Cart: React.FC = () => {
             <Link to="/checkout" className="btn btn-primary btn-lg btn-block">
               إتمام الطلب
             </Link>
-
-            <div className="payment-methods">
-              <span>طرق الدفع المتاحة:</span>
-              <div className="payment-icons">
-                <span>💳</span>
-                <span>🏦</span>
-                <span>📱</span>
-              </div>
-            </div>
 
             <CareContact className="cart-care" title="تحتاج مساعدة في طلبك؟" />
           </div>

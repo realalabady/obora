@@ -3,18 +3,21 @@ import { persist } from "zustand/middleware";
 import type { Product, CartItem, User, Category } from "../types";
 import { DEFAULT_BUSINESS_INFO } from "../config/business";
 import type { BusinessInfo } from "../config/business";
+import { mergeLanding } from "../data/landingContent";
+import type { LandingContent } from "../data/landingContent";
 
 export interface StoreInfo {
   storeName: string;
   storeEmail: string;
   storePhone: string;
+  whatsapp?: string;
   storeAddress: string;
   currency: string;
   language: string;
 }
 
 export const DEFAULT_STORE_INFO: StoreInfo = {
-  storeName: "Obora",
+  storeName: "عبور القمة",
   storeEmail: "",
   storePhone: "",
   storeAddress: "المملكة العربية السعودية",
@@ -52,6 +55,11 @@ interface StoreState {
   // الهوية النظامية للفاتورة (من Firestore settings/store.business)
   businessInfo: BusinessInfo;
   setBusinessInfo: (info: Partial<BusinessInfo>) => void;
+
+  // صور الرئيسية (من Firestore settings/store.landing). null = لم تصل بعد، فلا
+  // تُعرض الصور الافتراضية ثم تُستبدل أمام الزائر.
+  landing: LandingContent | null;
+  setLanding: (landing: LandingContent) => void;
 
   // Wishlist (المفضلة)
   wishlist: string[];
@@ -174,6 +182,10 @@ export const useStore = create<StoreState>()(
       setBusinessInfo: (info) =>
         set((state) => ({ businessInfo: { ...state.businessInfo, ...info } })),
 
+      // Landing page pictures
+      landing: null,
+      setLanding: (landing) => set({ landing }),
+
       // Wishlist
       wishlist: [],
       toggleWishlist: (productId) => {
@@ -195,7 +207,12 @@ export const useStore = create<StoreState>()(
     }),
     {
       name: "estore",
-      partialize: (state) => ({ cart: state.cart, wishlist: state.wishlist }),
+      partialize: (state) => ({ cart: state.cart, wishlist: state.wishlist, landing: state.landing }),
+      // نسخة قديمة من landing في المتصفح قد ينقصها حقل أُضيف لاحقاً.
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<StoreState>;
+        return { ...current, ...saved, landing: saved.landing ? mergeLanding(saved.landing) : null };
+      },
     },
   ),
 );

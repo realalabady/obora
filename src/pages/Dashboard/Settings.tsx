@@ -462,6 +462,19 @@ const Settings: React.FC = () => {
                     />
                   </div>
                   <div className="form-group">
+                    <label>رقم الواتساب</label>
+                    <input
+                      type="tel"
+                      value={storeSettings.whatsapp || ""}
+                      onChange={(e) =>
+                        setStoreSettings({
+                          ...storeSettings,
+                          whatsapp: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="form-group">
                     <label>العنوان</label>
                     <input
                       type="text"

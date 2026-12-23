@@ -237,6 +237,13 @@ const Products: React.FC = () => {
         updatedAt: new Date(),
       };
 
+      // تغيير التصنيف يلغي عضوية المنتج في تصنيفاته السابقة
+      if (editingProduct && editingProduct.category !== formData.category) {
+        productData.categoryIds = [formData.category];
+        productData.categoryRank = {};
+        productData.subcategory = undefined;
+      }
+
       // Only add optional fields if they have valid values
       if (oldPrice && !isNaN(oldPrice)) {
         productData.oldPrice = oldPrice;

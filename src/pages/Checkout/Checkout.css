@@ -17,7 +17,7 @@
   justify-content: center;
   margin-bottom: 2rem;
   padding: 1.5rem;
-  background: white;
+  background: var(--paper);
   border-radius: 12px;
   box-shadow: var(--shadow);
 }
@@ -30,7 +30,7 @@
 }
 
 .step.active {
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .step.completed {
@@ -85,7 +85,7 @@
 }
 
 .form-card {
-  background: white;
+  background: var(--paper);
   border-radius: 12px;
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -221,7 +221,7 @@
 }
 
 .option-content svg {
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .option-content div {
@@ -259,7 +259,7 @@
 
 .tamara-details h4 {
   margin-bottom: 1rem;
-  color: #333;
+  color: var(--ink);
   font-size: 1.1rem;
 }
 
@@ -276,7 +276,7 @@
   flex-direction: column;
   align-items: center;
   padding: 0.75rem 1rem;
-  background: white;
+  background: var(--paper);
   border-radius: 8px;
   min-width: 100px;
   box-shadow: 0 2px 4px rgba(7, 27, 43, 0.06);
@@ -291,7 +291,7 @@
 .tamara-installments .amount {
   font-size: 1rem;
   font-weight: 600;
-  color: #333;
+  color: var(--ink);
 }
 
 .tamara-note {
@@ -364,7 +364,7 @@
 
 .tabby-details h4 {
   margin-bottom: 1rem;
-  color: #2d3436;
+  color: var(--ink);
   font-size: 1.15rem;
   font-weight: 600;
 }
@@ -382,7 +382,7 @@
   flex-direction: column;
   align-items: center;
   padding: 0.75rem 1rem;
-  background: white;
+  background: var(--paper);
   border-radius: 12px;
   min-width: 85px;
   box-shadow: 0 3px 10px rgba(29, 209, 161, 0.12);
@@ -492,7 +492,7 @@
 
 /* Order Summary */
 .order-summary {
-  background: white;
+  background: var(--paper);
   border-radius: 12px;
   box-shadow: var(--shadow);
   padding: 1.5rem;
@@ -548,7 +548,7 @@
 
 .item-price {
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .summary-totals {
@@ -590,14 +590,14 @@
 }
 
 .shipping-info svg {
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 /* Order Success */
 .order-success {
   text-align: center;
   padding: 3rem;
-  background: white;
+  background: var(--paper);
   border-radius: 12px;
   box-shadow: var(--shadow);
   animation: successFadeIn 0.6s ease;
@@ -661,7 +661,7 @@
 .login-required {
   text-align: center;
   padding: 3rem;
-  background: white;
+  background: var(--paper);
   border-radius: 12px;
   box-shadow: var(--shadow);
 }
@@ -864,13 +864,13 @@
 
 .fulfillment-option strong {
   font-size: 16.5px;
-  color: var(--navy);
+  color: var(--primary-ink);
   padding-inline-end: 26px;
 }
 
 .fulfillment-option span {
   font-size: 14px;
-  color: var(--teal-deep);
+  color: var(--primary-ink);
 }
 
 .fulfillment-option.active {
@@ -889,7 +889,7 @@
 .pickup-note strong {
   display: block;
   margin-bottom: 6px;
-  color: var(--navy);
+  color: var(--primary-ink);
 }
 
 .pickup-note p {
@@ -912,7 +912,7 @@
   margin-top: 14px;
   border: 0;
   border-radius: 10px;
-  background: var(--mist);
+  background: var(--paper);
 }
 
 .pickup-map-link {

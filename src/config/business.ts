@@ -21,8 +21,8 @@ export interface BusinessInfo {
 }
 
 export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
-  legalName: "Obora",
-  legalNameEn: "Obora",
+  legalName: "عبور القمة",
+  legalNameEn: "Oboor Al Qimmah",
   crNumber: "",
   crUnifiedNumber: "",
   crVerifyUrl: "",

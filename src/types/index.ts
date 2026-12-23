@@ -4,6 +4,7 @@ export interface ProductVariantOption {
   name: string; // مثل "أحمر", "أزرق", "L", "XL"
   value: string; // القيمة المخزنة
   image?: string; // صورة هذا الخيار (للألوان مثلاً)
+  soldOut?: boolean;
   images?: string[]; // صور متعددة لهذا الخيار (من أمازون)
 }
 
@@ -35,6 +36,11 @@ export interface Product {
   oldPrice?: number;
   category: string;
   subcategory?: string;
+  categoryIds?: string[]; // كل التصنيفات التي يظهر فيها المنتج
+  categoryRank?: Record<string, number>; // ترتيبه داخل كل تصنيف
+  subtitle?: string; // سطر تحت الاسم
+  promotionTitle?: string; // شارة حمراء فوق الصورة
+  maxQuantity?: number | null; // أقصى كمية في الطلب
   images: string[];
   stock: number;
   featured: boolean;
@@ -147,6 +153,7 @@ export interface Category {
   icon: string;
   image?: string;
   subcategories?: Subcategory[];
+  parentId?: string | null; // تصنيف فرعي يظهر داخل قائمة أبيه
   order: number;
   // أين يظهر التصنيف في واجهة المتجر (القيم الافتراضية في utils/storefront.ts)
   showInHeader?: boolean;

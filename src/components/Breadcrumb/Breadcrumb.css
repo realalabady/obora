@@ -1,0 +1,6 @@
+.crumbs { background: var(--crumb); }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 66px; margin-block: 0; list-style: none; color: var(--ink-nav); font-size: 14px; }
+.crumbs li { display: flex; align-items: center; gap: 10px; }
+.crumbs a { color: inherit; transition: color 0.2s; }
+.crumbs a:hover { color: var(--primary-ink); }
+@media (max-width: 767px) { .crumbs ol { min-height: 48px; font-size: 13px; } }

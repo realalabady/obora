@@ -1,236 +1,28 @@
-/* Obora — بطاقة منتج */
+/* عبور القمة — بطاقة منتج */
+.pcard { display: flex; flex-direction: column; min-width: 0; border-radius: 16px; background: var(--paper); color: var(--ink); transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.pcard:hover { box-shadow: 5px 10px 30px rgb(43 45 52 / 0.05); }
+.pcard-img { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 16px 16px 0 0; overflow: hidden; background: #fff; }
+.pcard-img img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.pcard-img img.is-in { opacity: 1; }
+.pcard-img:hover img.is-in { opacity: 0.9; }
+.pcard-promo { position: absolute; top: 12px; inset-inline-start: 12px; padding: 6px 12px; border-radius: 99px; background: #991b1b; color: #fff; font-size: 11px; line-height: 11px; font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.pcard-body { display: flex; flex-direction: column; flex: 1; padding: 20px 0 0; }
+.pcard h3 { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.pcard h3 a { color: inherit; transition: color 0.2s; }
+.pcard h3 a:hover { color: var(--primary-ink); }
+.pcard p { margin: 0 0 4px; color: var(--ink-sub); font-size: 14px; line-height: 20px; }
+.pcard-price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 20px; font-size: 18px; line-height: 28px; font-weight: 700; }
+.pcard-price del { color: var(--ink-soft); font-size: 14px; font-weight: 400; }
+.pcard-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.pcard-add { flex: 1; height: 40px; padding: 0 12px; border: 1px solid var(--btn); border-radius: 16px; background: var(--btn); color: var(--btn-ink); font: 700 14px/20px var(--sans); cursor: pointer; transition: opacity 0.3s, background-color 0.3s, transform 0.3s; }
+.pcard-add:hover:not(:disabled) { opacity: 0.8; }
+.pcard-add:active { transform: scale(0.98); }
+.pcard-add:disabled { background: var(--alt); border-color: var(--line); color: var(--ink-soft); cursor: default; }
+.pcard-save { display: grid; place-items: center; flex: 0 0 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--ink-soft); cursor: pointer; transition: color 0.3s, background-color 0.3s, border-color 0.3s; }
+.pcard-save:hover, .pcard-save.is-on { color: #991b1b; border-color: #991b1b; }
 
-.product-card {
-  display: flex;
-  flex-direction: column;
-  background: transparent;
-}
-
-.product-image {
-  display: block;
-  position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius);
-  background: var(--bone-deep);
-  border: 1px solid var(--line-soft);
-}
-
-.product-image-empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--mid);
-}
-
-.product-tags {
-  position: absolute;
-  top: 12px;
-  inset-inline-start: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
-}
-
-.product-tag {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
-  padding: 4px 8px;
-  background: var(--bone);
-  color: var(--ink);
-  border-radius: var(--radius-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.product-tag-sale {
-  background: var(--sale);
-  color: #fff;
-}
-
-.product-content {
-  padding-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-}
-
-.product-category {
-  font-size: 12px;
-  color: var(--ink-soft);
-}
-
-.product-title {
-  font-size: 16.5px;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--ink);
-}
-
-.product-title a {
-  border-bottom: 1px solid transparent;
-  transition: border-color 180ms var(--ease);
-}
-
-.product-title a:hover {
-  border-color: var(--ink);
-}
-
-.product-pricing {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.current-price {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.old-price {
-  font-size: 13.5px;
-  color: var(--mid);
-  text-decoration: line-through;
-  font-weight: 700;
-}
-
-.product-low {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  color: var(--sale);
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
-.product-low::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 50%;
-  background: currentColor;
-  animation: low-stock-pulse 1.6s var(--ease) infinite;
-}
-
-@keyframes low-stock-pulse {
-  50% {
-    opacity: 0.3;
-    transform: scale(0.7);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .product-low::before {
-    animation: none;
-  }
-}
-
-.product-foot {
-  margin-top: auto;
-  padding-top: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--line-soft);
-}
-
-/* زر الإضافة والعدّاد بنفس الارتفاع، فلا تقفز البطاقة عند التبديل بينهما */
-.cart-control {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-}
-
-.cart-add,
-.cart-stepper {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 40px;
-  border-radius: var(--radius);
-  white-space: nowrap;
-}
-
-.cart-add {
-  padding: 0 16px;
-  background: var(--navy);
-  color: #ffffff;
-  font-size: 14.5px;
-  font-weight: 600;
-  transition: background-color 180ms var(--ease);
-}
-
-.cart-add:hover:not(:disabled) {
-  background: var(--teal);
-}
-
-.cart-add:disabled {
-  background: var(--bone-deep);
-  color: var(--ink-soft);
-  cursor: not-allowed;
-}
-
-.cart-stepper {
-  background: var(--teal);
-  color: #ffffff;
-}
-
-.cart-stepper button {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius);
-  color: inherit;
-  font-size: 20px;
-  line-height: 1;
-  transition: background-color 180ms var(--ease);
-}
-
-.cart-stepper button:hover:not(:disabled) {
-  background: var(--teal-deep);
-}
-
-.cart-stepper button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.cart-stepper-qty {
-  position: relative;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 26px;
-  height: 40px;
-  overflow: hidden;
-  font-size: 16px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.cart-stepper-qty > span {
-  display: block;
-}
-
-.save-btn {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-  color: var(--mid);
-  padding: 8px 0;
-  transition: color 180ms var(--ease);
-}
-
-.save-btn:hover,
-.save-btn.is-saved {
-  color: var(--brass);
-}
+.products-row .pcard, .plist .pcard { container-type: inline-size; }
+@container (max-width: 200px) { .pcard-add { font-size: 13px; padding: 0 6px; } }
+.plist.is-list .pcard { flex-direction: row; gap: 20px; }
+.plist.is-list .pcard-img { flex: 0 0 160px; aspect-ratio: 1; border-radius: 16px; }
+.plist.is-list .pcard-foot { max-width: 320px; width: 100%; }

@@ -1,243 +1,188 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ChevronLeft, ChevronRight, Quote, ShieldCheck, Star, Store, Truck } from "lucide-react";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { useStore } from "../../store/useStore";
-import { media } from "../../config/media";
-import { ACCESSORIES_ID } from "../../data/defaultCategories";
-import {
-  categoryPath,
-  isCategoryOnHome,
-  isProductOnHome,
-} from "../../utils/storefront";
+import { inCategory, byCategoryRank } from "../../utils/storefront";
+import { HOME_TABS, HOME_TAB_LIMIT, TESTIMONIALS } from "../../config/site";
+import type { HeroSlide, WideBanner } from "../../data/landingContent";
 import "./Home.css";
 
-/** شرائح الواجهة: صور أجهزة حقيقية. الصورة يساراً والنص على لوح كحلي يميناً. */
-const SLIDES = media.hero;
+const SLIDE_MS = 5000;
+const SLIDE_MOVE_MS = 520; // أطول بقليل من مدة الحركة في Home.css
 
-/** ما نلتزم به في كل طلب. */
-const PROMISES = [
-  { name: "أصلي", note: "من الوكيل أو الموزّع المعتمد، بختم المصنع." },
-  { name: "ضمان", note: "مدته وجهته مكتوبتان على صفحة كل جهاز." },
-  { name: "شحن", note: "لكل مدن المملكة، ومجاني فوق 250 ر.س." },
-  { name: "دعم", note: "نساعدك تختار قبل الشراء، ونتابع بعده." },
+const FEATURES = [
+  { icon: Store, title: "تسوق آمن", note: "استمتع بتجربة آمنة وخصوصية تامة" },
+  { icon: Truck, title: "خدمة العملاء", note: "تواصل معنا في أي وقت" },
+  { icon: ShieldCheck, title: "شحن سريع", note: "استلم طلبك في وقت قياسي" },
 ];
 
-const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
-const SLIDE_MS = 5000;
+/** سلايدر دائري: ثلاث نسخ من الشرائح، ويقفز بلا حركة إلى النسخة الوسطى عند الطرف. */
+const Hero: React.FC<{ slides: HeroSlide[] }> = ({ slides }) => {
+  const N = slides.length;
+  const loop = [...slides, ...slides, ...slides];
+  const last = loop.length - 1;
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(N);
+  const [animate, setAnimate] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const startX = useRef<number | null>(null);
+  const dragged = useRef(false);
+
+  const go = useCallback((step: number) => {
+    setAnimate(true);
+    setIndex((i) => (reduce ? ((i + step) % N) + N : Math.min(Math.max(i + step, 0), last)));
+  }, [reduce, N, last]);
+
+  useEffect(() => {
+    if (reduce || paused || N < 2) return;
+    const id = window.setInterval(() => { if (!document.hidden) go(1); }, SLIDE_MS);
+    return () => window.clearInterval(id);
+  }, [go, paused, reduce, N]);
+
+  // مؤقّت لا transitionend: المتصفح لا يطلق الحدث إن قوطعت الحركة أو أُخفيت الصفحة.
+  useEffect(() => {
+    if (index >= N && index < 2 * N) return;
+    const id = window.setTimeout(() => {
+      setAnimate(false);
+      setIndex((index % N) + N);
+    }, SLIDE_MOVE_MS);
+    return () => window.clearTimeout(id);
+  }, [index, N]);
+
+  const onUp = (e: React.PointerEvent) => {
+    if (startX.current === null) return;
+    const dx = e.clientX - startX.current;
+    startX.current = null;
+    dragged.current = Math.abs(dx) > 40;
+    if (dragged.current && N > 1) go(dx > 0 ? 1 : -1);
+  };
+
+  return (
+    <section className="hero" aria-roledescription="carousel" aria-label="العروض" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div
+        className="hero-track"
+        style={{ "--i": index, transition: animate && !reduce ? undefined : "none" } as React.CSSProperties}
+        onPointerDown={(e) => { startX.current = e.clientX; dragged.current = false; }}
+        onPointerUp={onUp}
+        onPointerCancel={() => { startX.current = null; }}
+      >
+        {loop.map((s, i) => (
+          <Link key={i} to={s.to} className="hero-slide" draggable={false} tabIndex={i === index ? 0 : -1} aria-hidden={i !== index} onClick={(e) => { if (dragged.current) e.preventDefault(); }}>
+            <picture>
+              <source media="(max-width: 767px)" srcSet={s.mobile || s.image} />
+              <img src={s.image} alt={s.alt} draggable={false} fetchPriority={i === N ? "high" : "auto"} />
+            </picture>
+          </Link>
+        ))}
+      </div>
+      {N > 1 && <div className="hero-ctrl">
+        <button onClick={() => go(-1)} aria-label="السابق"><ChevronRight size={20} /></button>
+        {slides.map((_, i) => (
+          <button key={i} className={`hero-dot ${index % N === i ? "is-on" : ""}`} aria-label={`الشريحة ${i + 1}`} aria-current={index % N === i} onClick={() => { setAnimate(true); setIndex(N + i); }} />
+        ))}
+        <button onClick={() => go(1)} aria-label="التالي"><ChevronLeft size={20} /></button>
+      </div>}
+    </section>
+  );
+};
+
+const Reviews: React.FC<{ avatars?: string[] }> = ({ avatars }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [range, setRange] = useState({ from: 1, to: 3 });
+  const measure = useCallback(() => {
+    const el = ref.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    if (!el || !card) return;
+    const step = card.offsetWidth + 24;
+    const from = Math.round(Math.abs(el.scrollLeft) / step) + 1;
+    const per = Math.max(1, Math.round((el.clientWidth + 24) / step));
+    setRange({ from, to: Math.min(from + per - 1, TESTIMONIALS.length) });
+  }, []);
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+  const move = (dir: number) => {
+    const card = ref.current?.firstElementChild as HTMLElement | null;
+    if (card) ref.current!.scrollBy({ left: -dir * (card.offsetWidth + 24), behavior: "smooth" });
+  };
+  return (
+    <section className="reviews">
+      <div className="shell">
+        <header>
+          <h2>آراء العملاء</h2>
+          <span>{range.from}–{range.to} من {TESTIMONIALS.length}</span>
+          <button onClick={() => move(-1)} disabled={range.from === 1} aria-label="السابق"><ChevronRight size={18} /></button>
+          <button onClick={() => move(1)} disabled={range.to === TESTIMONIALS.length} aria-label="التالي"><ChevronLeft size={18} /></button>
+        </header>
+        <div className="reviews-row" ref={ref} onScroll={measure}>
+          {TESTIMONIALS.map((t, i) => (
+            <article key={t.name}>
+              <div className="reviews-top"><Quote size={24} fill="currentColor" aria-hidden="true" /><span aria-label="5 من 5">{[0, 1, 2, 3, 4].map((n) => <Star key={n} size={17} fill="currentColor" strokeWidth={0} />)}</span></div>
+              <p>{t.text}</p>
+              <footer><img src={avatars?.[i]} alt="" width="40" height="40" loading="lazy" /><b>{t.name}</b></footer>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/** قبل وصول الإعدادات يبقى مكان البانر محجوزاً، ثم يختفي إن أخفاه الأدمن. */
+const Banner: React.FC<{ banner?: WideBanner }> = ({ banner }) => {
+  if (banner?.hidden) return null;
+  return (
+    <section className="shell block">
+      {banner ? <Link to={banner.to} className="wide-banner"><img src={banner.image} alt={banner.alt} loading="lazy" /></Link> : <div className="wide-banner" />}
+    </section>
+  );
+};
 
 const Home: React.FC = () => {
-  const { products, categories, user } = useStore();
+  const { products, landing } = useStore();
   const reduce = useReducedMotion();
-  const [slide, setSlide] = useState(0);
-
-  // تبديل تلقائي للشرائح، ويتوقف إن طلب المستخدم تقليل الحركة.
-  useEffect(() => {
-    if (reduce) return;
-    const id = window.setInterval(
-      () => setSlide((i) => (i + 1) % SLIDES.length),
-      SLIDE_MS,
-    );
-    return () => window.clearInterval(id);
-  }, [reduce]);
-
-  // ما يظهر هنا يختاره الأدمن من لوحة التحكم (التصنيفات والمنتجات).
-  const homeCategories = categories.filter(isCategoryOnHome);
-  const shelf = products.filter(isProductOnHome);
-  const heroCategory = homeCategories[0];
-  const accessories = categories.find((c) => c.id === ACCESSORIES_ID);
-  const showAccessories = !accessories || isCategoryOnHome(accessories);
-
-  const rise = (i = 0) => ({
-    initial: reduce ? false : { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.2 },
-    transition: { duration: 0.6, delay: i * 0.06, ease },
-  });
-
-  const current = SLIDES[slide];
+  const [tab, setTab] = useState(0);
+  const id = HOME_TABS[tab].categoryId;
+  const shelf = products.filter((p) => inCategory(p, id)).sort(byCategoryRank(id)).slice(0, HOME_TAB_LIMIT);
 
   return (
     <div className="home">
-      {/* ١. الواجهة: صورة كاملة العرض، النص فوقها */}
-      <section className="hero">
-        <div className="hero-stage">
-          <AnimatePresence mode="sync">
-            <motion.div
-              key={current.wide}
-              className="hero-layer"
-              initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 1.04 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduce ? 0 : 1.2, ease }}
-            >
-              {/* المكتب يأخذ قصّة ٣:٢ على يسار اللوح، والجوال مربّعاً كاملاً. */}
-              <picture>
-                <source media="(min-width: 981px)" srcSet={current.wide} />
-                <img
-                  src={current.square}
-                  alt={current.alt}
-                  className="hero-img"
-                  decoding="async"
-                  fetchPriority="high"
-                />
-              </picture>
-            </motion.div>
-          </AnimatePresence>
-          <div className="hero-scrim" />
+      {landing
+        ? <Hero key={landing.hero.length} slides={landing.hero} />
+        : <section className="hero" aria-hidden="true"><div className="hero-wait" /></section>}
 
-          <div className="container hero-foot">
-            <span className="meta hero-caption">{current.caption}</span>
-            <div className="hero-dots">
-              {SLIDES.map((s, i) => (
-                <button
-                  key={s.wide}
-                  className={`hero-dot ${i === slide ? "is-on" : ""}`}
-                  aria-label={`الشريحة ${i + 1}`}
-                  aria-current={i === slide}
-                  onClick={() => setSlide(i)}
-                />
-              ))}
-            </div>
-          </div>
+      <section className="shell block squares">
+        {landing?.squares.map((b, i) => (
+          <Link key={i} to={b.to} className={`square sq-${i}`} style={{ "--img": `url("${b.image}")`, "--img-m": `url("${b.mobile || b.image}")` } as React.CSSProperties}><h3>{b.title}</h3></Link>
+        ))}
+      </section>
+
+      <section className="block">
+        <div className="tabs" role="tablist">
+          {HOME_TABS.map((t, i) => <button key={t.label} role="tab" aria-selected={tab === i} className={tab === i ? "is-on" : ""} onClick={() => setTab(i)}>{t.label}</button>)}
         </div>
-
-          <div className="container hero-inner">
-          <motion.div
-            className="hero-text"
-            initial={reduce ? false : { opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease }}
-          >
-            <span className="meta hero-eyebrow">Obora · أجهزة أصلية</span>
-            <h1 className="display hero-title">تقنية تعمل كما وُعدت</h1>
-            <p className="hero-lede">
-              جوالات، لابتوبات، صوتيات وساعات ذكية. أصلية، بضمان مكتوب وسعر
-              واضح.
-            </p>
-            <div className="hero-buttons">
-              <Link to="/products" className="btn btn-primary btn-lg">
-                تصفّح الأجهزة
-              </Link>
-              {heroCategory && (
-                <Link
-                  to={categoryPath(heroCategory)}
-                  className="btn btn-outline btn-lg"
-                >
-                  {heroCategory.name}
-                </Link>
-              )}
-            </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={tab} className="shell products-row" initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}>
+            {shelf.map((p) => <ProductCard key={p.id} product={p} />)}
           </motion.div>
-        </div>
+        </AnimatePresence>
       </section>
 
-      {/* ٢. التصنيفات: من قاعدة البيانات، والأدمن يختار ما يظهر منها هنا */}
-      {homeCategories.length > 0 && (
-        <section className="section-tight cats">
-          <div className="container">
-            <motion.header className="sec-head" {...rise()}>
-              <h2 className="display">تسوّق حسب الفئة</h2>
-              <Link to="/products" className="section-link">
-                كل الأجهزة
-              </Link>
-            </motion.header>
-            <div className="cat-row">
-              {homeCategories.map((c, i) => (
-                <motion.div key={c.id} {...rise(i)}>
-                  <Link to={categoryPath(c)} className="cat">
-                    <span className="cat-ring">
-                      {c.image ? (
-                        <img src={c.image} alt={c.name} loading="lazy" />
-                      ) : (
-                        <span className="cat-blank" />
-                      )}
-                    </span>
-                    <span className="cat-label">{c.name}</span>
-                    <span className="cat-hint meta">اكتشف الفئة</span>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <Banner banner={landing?.banners.payment} />
 
-      {/* ٤. ما نلتزم به */}
-      <section className="section band stance">
-        <div className="container">
-          <motion.h2 className="display stance-title" {...rise()}>
-            أربعة أشياء نلتزم بها في كل طلب.
-          </motion.h2>
-          <div className="stance-row">
-            {PROMISES.map((s, i) => (
-              <motion.div key={s.name} {...rise(i)}>
-                <div className="stance-item">
-                  <span className="stance-name display">{s.name}</span>
-                  <span className="stance-note">{s.note}</span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+      <section className="shell block features">
+        {FEATURES.map((f) => (
+          <div key={f.title}><i><f.icon size={30} strokeWidth={1.6} /></i><h2>{f.title}</h2><p>{f.note}</p></div>
+        ))}
       </section>
 
-      {/* ٥. الرف: المنتجات المختارة للرئيسية. الفارغ لا يراه إلا الأدمن. */}
-      {(shelf.length > 0 || user?.role === "admin") && (
-        <section className="section">
-          <div className="container">
-            <motion.header className="sec-head" {...rise()}>
-              <h2 className="display">الأكثر طلباً</h2>
-              <Link to="/products" className="section-link">
-                عرض الكل
-              </Link>
-            </motion.header>
-            {shelf.length > 0 ? (
-              <div className="grid grid-4">
-                {shelf.map((p, i) => (
-                  <motion.div key={p.id} {...rise(i % 4)}>
-                    <ProductCard product={p} />
-                  </motion.div>
-                ))}
-              </div>
-            ) : (
-              <p className="quiet-note">
-                لم تختر منتجات للصفحة الرئيسية بعد. فعّل «الرئيسية» بجانب المنتج
-                من <Link to="/dashboard/products">صفحة المنتجات</Link> ليظهر هنا.
-              </p>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* ٦. الملحقات: تختفي إذا أخفى الأدمن تصنيفها من الرئيسية */}
-      {showAccessories && (
-        <section className="roll">
-          <div className="container roll-grid">
-            <motion.div className="roll-photo" {...rise()}>
-              <img
-                src={media.accessories}
-                alt="علب سماعات لاسلكية بيضاء بانعكاس على سطح لامع"
-                loading="lazy"
-              />
-            </motion.div>
-            <motion.div className="roll-text" {...rise(1)}>
-              <span className="meta roll-eyebrow">الملحقات</span>
-              <h2 className="display">كل ما يكمّل جهازك</h2>
-              <p>
-                شواحن، كابلات، سماعات وأغطية مختارة لتعمل مع جهازك من أول مرة.
-                التوافق مكتوب على كل ملحق قبل الشراء.
-              </p>
-              <Link
-                to={accessories ? categoryPath(accessories) : "/products"}
-                className="btn btn-primary btn-lg"
-              >
-                تصفّح الملحقات
-              </Link>
-            </motion.div>
-          </div>
-        </section>
-      )}
+      <Banner banner={landing?.banners.shipping} />
+      <Reviews avatars={landing?.avatars} />
+      <Banner banner={landing?.banners.installments} />
     </div>
   );
 };

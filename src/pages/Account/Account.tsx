@@ -549,7 +549,7 @@ const Account: React.FC<AccountProps> = ({ initialTab }) => {
                         className="btn btn-primary"
                         onClick={() => navigate("/products")}
                       >
-                        تصفح الأجهزة
+                        تصفح المنتجات
                       </button>
                     </div>
                   ) : (
