@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   Loader,
   Megaphone,
+  MessageSquareQuote,
   Plus,
   RectangleHorizontal,
   RotateCcw,
@@ -18,13 +19,14 @@ import {
   Upload,
 } from "lucide-react";
 import { useToast } from "../../components/Toast/Toast";
-import { PAYMENT_ICONS, TESTIMONIALS } from "../../config/site";
+import { PAYMENT_ICONS } from "../../config/site";
 import {
   DEFAULT_LANDING,
   mergeLanding,
   type BannerKey,
   type HeroSlide,
   type LandingContent,
+  type Review,
   type SquareBanner,
   type WideBanner,
 } from "../../data/landingContent";
@@ -39,6 +41,7 @@ const TABS = [
   { id: "hero", label: "الصور المتحركة", icon: GalleryHorizontal },
   { id: "squares", label: "مربعات التصنيفات", icon: LayoutGrid },
   { id: "banners", label: "البانرات", icon: RectangleHorizontal },
+  { id: "reviews", label: "آراء العملاء", icon: MessageSquareQuote },
   { id: "other", label: "الشعار وباقي الصور", icon: Images },
 ] as const;
 
@@ -61,6 +64,8 @@ const findError = (c: LandingContent): string | null => {
   const links = [c.announcement.to, ...c.hero.map((s) => s.to), ...c.squares.map((s) => s.to), ...Object.values(c.banners).map((b) => b.to)];
   const bad = links.find((to) => !isLink(to));
   if (bad !== undefined) return `الرابط "${bad}" غير صحيح: يجب أن يبدأ بـ / أو https://`;
+  const review = c.reviews.findIndex((r) => !r.name.trim() || !r.text.trim());
+  if (review >= 0) return `الرأي ${review + 1} ينقصه الاسم أو النص. أكمله أو احذفه`;
   return null;
 };
 
@@ -113,11 +118,13 @@ const LinkField: React.FC<{ value: string; onChange: (to: string) => void }> = (
   );
 };
 
-const TextField: React.FC<{ label: string; value: string; onChange: (v: string) => void }> = ({ label, value, onChange }) => (
+const TextField: React.FC<{ label: string; value: string; multiline?: boolean; onChange: (v: string) => void }> = ({ label, value, multiline, onChange }) => (
   <div className="legal-admin-field">
     <label>
       {label}
-      <input type="text" value={value} onChange={(e) => onChange(e.target.value)} />
+      {multiline
+        ? <textarea rows={3} value={value} onChange={(e) => onChange(e.target.value)} />
+        : <input type="text" value={value} onChange={(e) => onChange(e.target.value)} />}
     </label>
   </div>
 );
@@ -209,6 +216,39 @@ const HideButton: React.FC<{ hidden: boolean; onChange: (hidden: boolean) => voi
   </button>
 );
 
+/** ترتيب وحذف عنصر من قائمة. noun للقارئ الصوتي ورسالة التأكيد. */
+const ItemActions: React.FC<{
+  noun: string;
+  index: number;
+  count: number;
+  min?: number;
+  onMove: (delta: number) => void;
+  onDelete: () => void;
+}> = ({ noun, index, count, min = 0, onMove, onDelete }) => (
+  <div className="legal-admin-actions">
+    <button type="button" title="تقديم" aria-label={`تقديم ${noun}`} disabled={index === 0} onClick={() => onMove(-1)}><ChevronUp size={18} /></button>
+    <button type="button" title="تأخير" aria-label={`تأخير ${noun}`} disabled={index === count - 1} onClick={() => onMove(1)}><ChevronDown size={18} /></button>
+    <button
+      type="button"
+      className="danger"
+      title={count <= min ? "لا يمكن حذف العنصر الأخير" : "حذف"}
+      aria-label={`حذف ${noun}`}
+      disabled={count <= min}
+      onClick={() => {
+        if (window.confirm(`حذف ${noun}؟`)) onDelete();
+      }}
+    >
+      <Trash2 size={18} />
+    </button>
+  </div>
+);
+
+const swap = <T,>(list: T[], index: number, delta: number): T[] => {
+  const next = [...list];
+  [next[index], next[index + delta]] = [next[index + delta], next[index]];
+  return next;
+};
+
 const LandingPage: React.FC = () => {
   const { showToast } = useToast();
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("hero");
@@ -279,12 +319,7 @@ const LandingPage: React.FC = () => {
     update((c) => ({ banners: { ...c.banners, [key]: { ...c.banners[key], ...patch } } }));
   const patchAd = (patch: Partial<LandingContent["announcement"]>) =>
     update((c) => ({ announcement: { ...c.announcement, ...patch } }));
-  const moveSlide = (i: number, delta: number) =>
-    update((c) => {
-      const hero = [...c.hero];
-      [hero[i], hero[i + delta]] = [hero[i + delta], hero[i]];
-      return { hero };
-    });
+  const patchReview = (i: number, patch: Partial<Review>) => update((c) => ({ reviews: patchAt(c.reviews, i, patch) }));
 
   const handleSave = async () => {
     const problem = findError(content);
@@ -296,7 +331,7 @@ const LandingPage: React.FC = () => {
     try {
       await updateSettings({ landing: content });
       setSaved(JSON.stringify(content));
-      showToast("تم حفظ صور الرئيسية ونشرها في المتجر", "success");
+      showToast("تم حفظ الرئيسية ونشرها في المتجر", "success");
     } catch (error) {
       console.error("Error saving landing content:", error);
       showToast("تعذّر الحفظ. تأكد من صلاحيات الأدمن ثم أعد المحاولة", "error");
@@ -310,7 +345,7 @@ const LandingPage: React.FC = () => {
       <div className="page-header">
         <div>
           <h1>تعديل الرئيسية</h1>
-          <p className="legal-admin-lead">غيّر صور الصفحة الرئيسية وروابطها. لا يراها العميل إلا بعد الحفظ.</p>
+          <p className="legal-admin-lead">غيّر صور الصفحة الرئيسية وروابطها وآراء العملاء. لا يرى العميل التعديل إلا بعد الحفظ.</p>
         </div>
         <div className="legal-admin-head-actions">
           {isDirty && <span className="legal-admin-dirty">تغييرات غير محفوظة</span>}
@@ -341,22 +376,14 @@ const LandingPage: React.FC = () => {
                     <div className="legal-admin-card-head">
                       <span className="legal-admin-index">{i + 1}</span>
                       <h2 className="legal-admin-section-title">{slide.alt || `الشريحة ${i + 1}`}</h2>
-                      <div className="legal-admin-actions">
-                        <button type="button" title="تقديم" aria-label="تقديم الشريحة" disabled={i === 0} onClick={() => moveSlide(i, -1)}><ChevronUp size={18} /></button>
-                        <button type="button" title="تأخير" aria-label="تأخير الشريحة" disabled={i === content.hero.length - 1} onClick={() => moveSlide(i, 1)}><ChevronDown size={18} /></button>
-                        <button
-                          type="button"
-                          className="danger"
-                          title={content.hero.length === 1 ? "يجب أن تبقى شريحة واحدة على الأقل" : "حذف"}
-                          aria-label="حذف الشريحة"
-                          disabled={content.hero.length === 1}
-                          onClick={() => {
-                            if (window.confirm("حذف هذه الشريحة؟")) update((c) => ({ hero: c.hero.filter((_, n) => n !== i) }));
-                          }}
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
+                      <ItemActions
+                        noun="الشريحة"
+                        index={i}
+                        count={content.hero.length}
+                        min={1}
+                        onMove={(delta) => update((c) => ({ hero: swap(c.hero, i, delta) }))}
+                        onDelete={() => update((c) => ({ hero: c.hero.filter((_, n) => n !== i) }))}
+                      />
                     </div>
                     <div className="legal-admin-body">
                       <div className="landing-images">
@@ -437,20 +464,53 @@ const LandingPage: React.FC = () => {
               </>
             )}
 
+            {tab === "reviews" && (
+              <>
+                {content.reviews.length === 0 && <p className="legal-admin-lead">لا توجد آراء، فقسم «آراء العملاء» لا يظهر في الرئيسية.</p>}
+                {content.reviews.map((review, i) => (
+                  <div className="legal-admin-card" key={i}>
+                    <div className="legal-admin-card-head">
+                      <span className="legal-admin-index">{i + 1}</span>
+                      <h2 className="legal-admin-section-title">{review.name || "رأي جديد"}</h2>
+                      <ItemActions
+                        noun="الرأي"
+                        index={i}
+                        count={content.reviews.length}
+                        onMove={(delta) => update((c) => ({ reviews: swap(c.reviews, i, delta) }))}
+                        onDelete={() => update((c) => ({ reviews: c.reviews.filter((_, n) => n !== i) }))}
+                      />
+                    </div>
+                    <div className="legal-admin-body landing-review">
+                      <ImageField label="صورة العميل" ratio="1" value={review.avatar} emptyText="يظهر أول حرف من الاسم" onChange={(avatar) => patchReview(i, { avatar })} />
+                      <div>
+                        <div className="legal-admin-row">
+                          <TextField label="اسم العميل" value={review.name} onChange={(name) => patchReview(i, { name })} />
+                          <div className="legal-admin-field">
+                            <label>
+                              التقييم
+                              <select value={review.rating} onChange={(e) => patchReview(i, { rating: Number(e.target.value) })}>
+                                {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n) + "☆".repeat(5 - n)}</option>)}
+                              </select>
+                            </label>
+                          </div>
+                        </div>
+                        <TextField label="نص الرأي" multiline value={review.text} onChange={(text) => patchReview(i, { text })} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" className="legal-admin-add" onClick={() => update((c) => ({ reviews: [...c.reviews, { name: "", text: "", avatar: "", rating: 5 }] }))}>
+                  <Plus size={18} /> إضافة رأي
+                </button>
+              </>
+            )}
+
             {tab === "other" && (
               <>
                 <div className="legal-admin-card">
                   <div className="legal-admin-card-head"><Images size={20} /><h2>شعار المتجر</h2></div>
                   <div className="legal-admin-body landing-icons is-wide">
                     <ImageField label="أعلى الصفحة وأسفلها" hint="PNG أو SVG بخلفية شفافة" ratio="10 / 3" contain value={content.logo} original={DEFAULT_LANDING.logo} onChange={(logo) => update(() => ({ logo }))} />
-                  </div>
-                </div>
-                <div className="legal-admin-card">
-                  <div className="legal-admin-card-head"><Images size={20} /><h2>صور آراء العملاء</h2></div>
-                  <div className="legal-admin-body landing-icons">
-                    {TESTIMONIALS.map((t, i) => (
-                      <ImageField key={t.name} label={t.name} ratio="1" value={content.avatars[i]} original={DEFAULT_LANDING.avatars[i]} onChange={(url) => update((c) => ({ avatars: replaceAt(c.avatars, i, url) }))} />
-                    ))}
                   </div>
                 </div>
                 <div className="legal-admin-card">

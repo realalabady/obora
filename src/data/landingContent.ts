@@ -35,6 +35,15 @@ export interface WideBanner {
   hidden: boolean;
 }
 
+export interface Review {
+  name: string;
+  text: string;
+  /** فارغ = يظهر أول حرف من الاسم. */
+  avatar: string;
+  /** من 1 إلى 5 */
+  rating: number;
+}
+
 export type BannerKey = keyof typeof BANNERS;
 
 export interface LandingContent {
@@ -42,8 +51,8 @@ export interface LandingContent {
   hero: HeroSlide[];
   squares: SquareBanner[];
   banners: Record<BannerKey, WideBanner>;
-  /** بترتيب TESTIMONIALS */
-  avatars: string[];
+  /** قائمة فارغة تخفي القسم كله من الرئيسية. */
+  reviews: Review[];
   logo: string;
   trust: { sbc: string; cr: string };
   /** بترتيب PAYMENT_ICONS */
@@ -59,7 +68,7 @@ export const DEFAULT_LANDING: LandingContent = {
     shipping: { ...BANNERS.shipping, hidden: false },
     installments: { ...BANNERS.installments, hidden: false },
   },
-  avatars: TESTIMONIALS.map((t) => t.avatar),
+  reviews: TESTIMONIALS.map((t) => ({ ...t, rating: 5 })),
   logo: LOGO,
   trust: TRUST,
   payIcons: PAYMENT_ICONS.map((p) => p.image),
@@ -82,7 +91,7 @@ export const mergeLanding = (stored?: Partial<LandingContent> | null): LandingCo
       shipping: banner("shipping"),
       installments: banner("installments"),
     },
-    avatars: fillList(d.avatars, stored.avatars),
+    reviews: stored.reviews ?? d.reviews,
     logo: stored.logo || d.logo,
     trust: { ...d.trust, ...stored.trust },
     payIcons: fillList(d.payIcons, stored.payIcons),

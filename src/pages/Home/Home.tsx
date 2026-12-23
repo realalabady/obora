@@ -5,8 +5,8 @@ import { ChevronLeft, ChevronRight, Quote, ShieldCheck, Star, Store, Truck } fro
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { useStore } from "../../store/useStore";
 import { inCategory, byCategoryRank } from "../../utils/storefront";
-import { HOME_TABS, HOME_TAB_LIMIT, TESTIMONIALS } from "../../config/site";
-import type { HeroSlide, WideBanner } from "../../data/landingContent";
+import { HOME_TABS, HOME_TAB_LIMIT } from "../../config/site";
+import type { HeroSlide, Review, WideBanner } from "../../data/landingContent";
 import "./Home.css";
 
 const SLIDE_MS = 5000;
@@ -88,7 +88,8 @@ const Hero: React.FC<{ slides: HeroSlide[] }> = ({ slides }) => {
   );
 };
 
-const Reviews: React.FC<{ avatars?: string[] }> = ({ avatars }) => {
+const Reviews: React.FC<{ reviews: Review[] }> = ({ reviews }) => {
+  const count = reviews.length;
   const ref = useRef<HTMLDivElement>(null);
   const [range, setRange] = useState({ from: 1, to: 3 });
   const measure = useCallback(() => {
@@ -98,8 +99,8 @@ const Reviews: React.FC<{ avatars?: string[] }> = ({ avatars }) => {
     const step = card.offsetWidth + 24;
     const from = Math.round(Math.abs(el.scrollLeft) / step) + 1;
     const per = Math.max(1, Math.round((el.clientWidth + 24) / step));
-    setRange({ from, to: Math.min(from + per - 1, TESTIMONIALS.length) });
-  }, []);
+    setRange({ from, to: Math.min(from + per - 1, count) });
+  }, [count]);
   useEffect(() => {
     measure();
     window.addEventListener("resize", measure);
@@ -114,16 +115,16 @@ const Reviews: React.FC<{ avatars?: string[] }> = ({ avatars }) => {
       <div className="shell">
         <header>
           <h2>آراء العملاء</h2>
-          <span>{range.from}–{range.to} من {TESTIMONIALS.length}</span>
+          <span>{range.from}–{range.to} من {count}</span>
           <button onClick={() => move(-1)} disabled={range.from === 1} aria-label="السابق"><ChevronRight size={18} /></button>
-          <button onClick={() => move(1)} disabled={range.to === TESTIMONIALS.length} aria-label="التالي"><ChevronLeft size={18} /></button>
+          <button onClick={() => move(1)} disabled={range.to >= count} aria-label="التالي"><ChevronLeft size={18} /></button>
         </header>
         <div className="reviews-row" ref={ref} onScroll={measure}>
-          {TESTIMONIALS.map((t, i) => (
-            <article key={t.name}>
-              <div className="reviews-top"><Quote size={24} fill="currentColor" aria-hidden="true" /><span aria-label="5 من 5">{[0, 1, 2, 3, 4].map((n) => <Star key={n} size={17} fill="currentColor" strokeWidth={0} />)}</span></div>
+          {reviews.map((t, i) => (
+            <article key={i}>
+              <div className="reviews-top"><Quote size={24} fill="currentColor" aria-hidden="true" /><span role="img" aria-label={`${t.rating} من 5`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={n > t.rating ? "is-off" : ""} size={17} fill="currentColor" strokeWidth={0} />)}</span></div>
               <p>{t.text}</p>
-              <footer><img src={avatars?.[i]} alt="" width="40" height="40" loading="lazy" /><b>{t.name}</b></footer>
+              <footer>{t.avatar ? <img src={t.avatar} alt="" width="40" height="40" loading="lazy" /> : <i aria-hidden="true">{t.name.trim().charAt(0)}</i>}<b>{t.name}</b></footer>
             </article>
           ))}
         </div>
@@ -181,7 +182,7 @@ const Home: React.FC = () => {
       </section>
 
       <Banner banner={landing?.banners.shipping} />
-      <Reviews avatars={landing?.avatars} />
+      {!!landing?.reviews.length && <Reviews reviews={landing.reviews} />}
       <Banner banner={landing?.banners.installments} />
     </div>
   );

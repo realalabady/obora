@@ -13,6 +13,29 @@
   font-weight: 400;
 }
 
+.landing-admin .legal-admin-field label textarea {
+  margin-top: 8px;
+  background: white;
+  font-weight: 400;
+}
+
+.landing-review {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* الاسم والتقييم جنباً إلى جنب إن اتسع المكان، وإلا تحت بعض. */
+.landing-review .legal-admin-row {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0 18px;
+}
+
+.landing-review .legal-admin-row .legal-admin-field:last-child {
+  margin-bottom: 18px;
+}
+
 .landing-custom-link {
   margin-top: 8px;
 }
@@ -155,7 +178,12 @@
 }
 
 @media (max-width: 640px) {
-  .landing-images {
+  .landing-images,
+  .landing-review {
     grid-template-columns: 1fr;
+  }
+
+  .landing-review .landing-image {
+    max-width: 120px;
   }
 }
