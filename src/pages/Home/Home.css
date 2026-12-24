@@ -1,10 +1,13 @@
 /* عبور القمة — الرئيسية */
 .block { margin-top: 64px; }
 
-.hero { position: relative; margin: 72px 0; overflow: hidden; --w: calc(min(var(--measure), 100vw) - 58px); --g: 24px; }
+.hero { position: relative; margin: 72px 0; overflow: hidden; --w: calc(min(var(--measure), 100vw) - 2 * var(--gutter)); --g: 24px; }
 .hero-track { display: flex; gap: var(--g); touch-action: pan-y; transform: translateX(calc(var(--i) * (var(--w) + var(--g)) - (100% - var(--w)) / 2)); transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-.hero-slide { flex: 0 0 var(--w); border-radius: 16px; overflow: hidden; background: #f3f4f6; aspect-ratio: 1222 / 539; }
-.hero-wait { width: var(--w); margin: 0 auto; border-radius: 16px; background: #f3f4f6; aspect-ratio: 1222 / 539; }
+.hero-slide { flex: 0 0 var(--w); border-radius: 16px; overflow: hidden; background: #f3f4f6; aspect-ratio: 1260 / 556; opacity: 0.45; transform: scale(0.97); transition: opacity 0.35s, transform 0.35s; }
+.hero-slide.is-current { opacity: 1; transform: none; }
+/* القفز بين نسخ الشرائح غير مرئي: لا حركة للشريط ولا للشرائح */
+.hero-track.is-still, .is-still .hero-slide { transition: none; }
+.hero-wait { width: var(--w); margin: 0 auto; border-radius: 16px; background: #f3f4f6; aspect-ratio: 1260 / 556; }
 .hero-slide img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
 .hero-ctrl { position: absolute; inset-inline: 0; bottom: 18px; display: flex; justify-content: center; align-items: center; gap: 8px; pointer-events: none; }
 .hero-ctrl button { pointer-events: auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35)); }
@@ -22,8 +25,10 @@
 .tabs .is-on { background: var(--btn); color: var(--btn-ink); }
 .products-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; min-height: 420px; align-content: start; }
 
-.wide-banner { display: block; min-height: 120px; border-radius: 16px; overflow: hidden; background: #f3f4f6; }
-.wide-banner img { display: block; width: 100%; height: auto; transition: opacity 0.3s; }
+.wide-banner { display: block; border-radius: 16px; overflow: hidden; background: #f3f4f6; }
+/* قبل التحميل يُحجز المقاس الكامل، وبعده تُستخدم نسبة الصورة نفسها */
+div.wide-banner { aspect-ratio: 1440 / 481; }
+.wide-banner img { display: block; width: 100%; height: auto; aspect-ratio: auto 1440 / 481; transition: opacity 0.3s; }
 .wide-banner:hover img { opacity: 0.9; }
 
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
@@ -56,11 +61,10 @@
   .reviews article { flex-basis: calc((100% - 24px) / 2); }
 }
 @media (max-width: 767px) {
+  .home { --gutter: 10px; }
   .block, .reviews { margin-top: 40px; }
   .hero { margin: 12px 0 40px; --w: calc(100vw - 30px); --g: 10px; }
-  .hero-slide { aspect-ratio: auto; }
-  .hero-wait { aspect-ratio: 1108 / 428; }
-  .hero-slide img { height: auto; }
+  .hero-slide, .hero-wait { aspect-ratio: 1108 / 428; }
   .hero-ctrl { bottom: 4px; }
   .squares { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 200px; gap: 12px; }
   .square { background-image: var(--img-m); background-size: contain; background-color: var(--square-m); }

@@ -62,14 +62,14 @@ const Hero: React.FC<{ slides: HeroSlide[] }> = ({ slides }) => {
   return (
     <section className="hero" aria-roledescription="carousel" aria-label="العروض" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div
-        className="hero-track"
-        style={{ "--i": index, transition: animate && !reduce ? undefined : "none" } as React.CSSProperties}
+        className={`hero-track ${animate && !reduce ? "" : "is-still"}`}
+        style={{ "--i": index } as React.CSSProperties}
         onPointerDown={(e) => { startX.current = e.clientX; dragged.current = false; }}
         onPointerUp={onUp}
         onPointerCancel={() => { startX.current = null; }}
       >
         {loop.map((s, i) => (
-          <Link key={i} to={s.to} className="hero-slide" draggable={false} tabIndex={i === index ? 0 : -1} aria-hidden={i !== index} onClick={(e) => { if (dragged.current) e.preventDefault(); }}>
+          <Link key={i} to={s.to} className={`hero-slide ${i === index ? "is-current" : ""}`} draggable={false} tabIndex={i === index ? 0 : -1} aria-hidden={i !== index} onClick={(e) => { if (dragged.current) e.preventDefault(); }}>
             <picture>
               <source media="(max-width: 767px)" srcSet={s.mobile || s.image} />
               <img src={s.image} alt={s.alt} draggable={false} fetchPriority={i === N ? "high" : "auto"} />

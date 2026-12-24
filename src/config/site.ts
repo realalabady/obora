@@ -14,10 +14,11 @@ export const LOGO = img("logo.png");
 
 export const ANNOUNCEMENT = "تقسيط 12 دفعة مع تابي قبول 100٪ 🔥";
 
+/** بلا صورة جوال: نسخ الجوال الأصلية بهوامش بيضاء تصغّر الصورة، فتُستخدم صورة الكمبيوتر. */
 export const HERO_SLIDES = [
-  { image: img("hero-1.webp"), mobile: img("hero-m-1.webp"), to: cat("1535256442"), alt: "جوالات ابل" },
-  { image: img("hero-2.webp"), mobile: img("hero-m-2.webp"), to: cat("475649017"), alt: "مستلزمات السيارة" },
-  { image: img("hero-3.webp"), mobile: img("hero-m-3.webp"), to: cat("448522533"), alt: "كابلات شحن أصلية" },
+  { image: img("hero-1.webp"), mobile: "", to: cat("1535256442"), alt: "جوالات ابل" },
+  { image: img("hero-2.webp"), mobile: "", to: cat("475649017"), alt: "مستلزمات السيارة" },
+  { image: img("hero-3.webp"), mobile: "", to: cat("448522533"), alt: "كابلات شحن أصلية" },
 ];
 
 export const SQUARE_BANNERS = [

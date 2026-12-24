@@ -34,5 +34,6 @@
   (`settings/store.landing`). القيم قبل أول حفظ في `src/config/site.ts`، والصور في
   Storage تحت `stores/obora/storefront/`.
 - تبويبات المنتجات: `src/config/site.ts`.
+- صورة مشاركة الرابط (واتساب وغيره): `public/share.jpg`، بصيغة JPEG ومقاس 1200×630 وأقل من 300KB.
 - نص السياسات: `src/data/storePolicies.ts`، ويمكن تعديله من لوحة التحكم.
 - الهاتف والواتساب والسجل التجاري: إعدادات المتجر في لوحة التحكم.
